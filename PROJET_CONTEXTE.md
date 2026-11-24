@@ -3,7 +3,7 @@
 ## STATUT — fait foi pour les statuts (lu par Pilotage)
 
 ```
-STATUT DU PROJET : En production
+STATUT DU PROJET : Actif
 MISSION : Sauvegarde cloud (S0 à S5) — En implémentation
   Étape : S0 Lire « Dernière tentative » sur le téléphone de Kinder — Planifiée — critère : ?
   Étape : S1 à S4 — Close — critère : codées et essayées sur émulateur (370 tests verts)
