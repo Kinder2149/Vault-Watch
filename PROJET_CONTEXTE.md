@@ -23,7 +23,7 @@ IDÉES PARQUÉES :
 
 ## But du projet
 
-**Publié : Play Store depuis le 27/08/2026** (production ; dernière mise à jour le 29/10/2026 ; Play Console, constat du 2026-11-28)
+**Publié : Play Store depuis le 15/09/2026** (production ; test fermé depuis le 27/08/2026 ; dernière mise à jour le 29/10/2026 ; Play Console, constat du 2026-11-28)
 Application personnelle de suivi de films et séries, en remplacement de TVShowTime (arrêté).
 Permet de savoir, pour chaque film ou série, ce qu'on a vu, ce qu'on veut voir, et — pour les séries — d'en suivre la progression épisode par épisode.
 
