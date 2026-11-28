@@ -4,6 +4,9 @@
 > `PLAN_ANDROID.md` et `PROJET_CONTEXTE.md`. Écrit le 2026-09-19 à partir de ces fichiers et de
 > l'historique de versions.
 
+## 2026-11-28 — Statuts à jour (chantier final, étape 1)
+- Ligne « Publié » ajoutée en section d'identité (constat de la Play Console du 2026-11-28).
+
 ## 2026-11-24 — Mise à plat (v7.7, lot 2) : statut unique Actif
 
 ## 2026-11-10 — Statut « Notifications de sortie » corrigé
