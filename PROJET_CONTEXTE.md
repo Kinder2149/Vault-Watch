@@ -3,7 +3,7 @@
 ## STATUT — fait foi pour les statuts (lu par Pilotage)
 
 ```
-STATUT DU PROJET : En production
+STATUT DU PROJET : Actif
 MISSION : Sauvegarde cloud (S0 à S5) — En implémentation
   Étape : S0 Lire « Dernière tentative » sur le téléphone de Kinder — Planifiée — critère : ?
   Étape : S1 à S4 — Close — critère : codées et essayées sur émulateur (370 tests verts)
@@ -22,6 +22,8 @@ IDÉES PARQUÉES :
 *(Bloc ajouté le 2026-10-30, validé par Kinder.)*
 
 ## But du projet
+
+**Publié : Play Store depuis le 15/09/2026** (production ; test fermé depuis le 17/08/2026 ; dernière mise à jour le 29/10/2026 ; Play Console, constat du 2026-11-28)
 Application personnelle de suivi de films et séries, en remplacement de TVShowTime (arrêté).
 Permet de savoir, pour chaque film ou série, ce qu'on a vu, ce qu'on veut voir, et — pour les séries — d'en suivre la progression épisode par épisode.
 
