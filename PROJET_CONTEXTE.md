@@ -17,7 +17,6 @@ MISSION : Relais Cloudflare pour la clé TMDB — Figée
 MISSION : Notifications de sortie (figées le 2026-09-27) — En attente (2) — étapes codées le 2026-09-27, restent à valider sur téléphone (CHANGELOG) ; statut corrigé le 2026-11-10, à confirmer par Kinder
 IDÉES PARQUÉES :
   - Mise en ligne et partage social (non décidé)
-  - Ordre de lecture des mangas (B7, abandonné, à rouvrir via Wikidata si Kinder le redemande)
 ```
 *(Bloc ajouté le 2026-10-30, validé par Kinder.)*
 
