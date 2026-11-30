@@ -4,6 +4,10 @@
 > `PLAN_ANDROID.md` et `PROJET_CONTEXTE.md`. Écrit le 2026-09-19 à partir de ces fichiers et de
 > l'historique de versions.
 
+## 2026-11-30 — Fiche remise d'aplomb (accord de Kinder : « Oui, corrige les fiches »)
+
+- « En production » (Play Store depuis le 15/09/2026). Sauvegarde cloud, fusion des conflits (B6, était « En attente (1) ») et notifications de sortie (était « En attente (2) »), toutes codées, regroupées en une mission « Essai sur téléphone » ; relais Cloudflare passé en idée. Rien n'est déclaré validé.
+
 ## 2026-11-29 — Ménage des idées parquées (accord de Kinder : « Oui, retire les 10 »)
 - Retirée : « Ordre de lecture des mangas (B7, abandonné, à rouvrir via Wikidata si Kinder le redemande) » (abandonné ; la réouverture sur demande reste écrite dans la fiche)
 

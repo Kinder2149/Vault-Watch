@@ -3,20 +3,21 @@
 ## STATUT — fait foi pour les statuts (lu par Pilotage)
 
 ```
-STATUT DU PROJET : Actif
-MISSION : Sauvegarde cloud (S0 à S5) — En implémentation
+STATUT DU PROJET : En production
+MISSION : Essai sur téléphone : sauvegarde cloud (S0 à S5), fusion des conflits (B6), notifications de sortie — En implémentation
+  Détail : regroupe trois missions codées (accord de Kinder du 2026-11-30) ; la vérification par une autre IA reste à faire pour chacune ; détail dans PLAN_V2.md
   Étape : S0 Lire « Dernière tentative » sur le téléphone de Kinder — Planifiée — critère : ?
   Étape : S1 à S4 — Close — critère : codées et essayées sur émulateur (370 tests verts)
   Étape : S5 Vérification par une autre IA puis capture de Kinder — Planifiée — critère : ?
+  Étape : B6 Fusion des conflits, vérification par une autre IA puis essai de Kinder sur téléphone — Planifiée — critère : ?
+  Étape : Notifications de sortie (codées le 2026-09-27), essai de Kinder sur téléphone — Planifiée — critère : ?
 MISSION : Disponibilité des titres (A3) — Close — validée sur émulateur le 2026-11-10 (réserve : essai téléphone de Kinder à sa convenance) ; vérifié à l'écran sur émulateur (APK 2.3.6) : seuls les titres regardables restent dans « À voir ce soir », les autres vont dans « Pas encore disponible » avec leur pastille — réussi
 MISSION : Sagas regroupées (B3) — Close — validée sur émulateur le 2026-11-10 (réserve : essai téléphone de Kinder à sa convenance) ; vérifié à l'écran sur émulateur (APK 2.3.6) : deux films d'une saga sous « Saga … — 2 titres » dans l'ordre de sortie, « Sagas » remet à plat — réussi
 MISSION : Filtres unifiés (B1) — Close — validée sur émulateur le 2026-11-10 (réserve : essai téléphone de Kinder à sa convenance) ; vérifié à l'écran sur émulateur (APK 2.3.6) : « Sur mes plateformes » ne garde que les titres des 2 plateformes cochées — réussi
 MISSION : Recherche par mot-clé (B2) — Close — validée sur émulateur le 2026-11-10 (réserve : essai téléphone de Kinder à sa convenance) ; vérifié à l'écran sur émulateur (APK 2.3.6) : le mot-clé « marvel » donne films et séries, le filtre plateformes réduit la liste — réussi
-MISSION : Fusion des conflits de sauvegarde (B6) — En attente (1) — reprise après la sauvegarde cloud (décision de Kinder, 2026-11-10)
-MISSION : Relais Cloudflare pour la clé TMDB — Figée
-MISSION : Notifications de sortie (figées le 2026-09-27) — En attente (2) — étapes codées le 2026-09-27, restent à valider sur téléphone (CHANGELOG) ; statut corrigé le 2026-11-10, à confirmer par Kinder
 IDÉES PARQUÉES :
   - Mise en ligne et partage social (non décidé)
+  - Relais Cloudflare pour la clé TMDB (décidé le 2026-09-26, pas construit ; ancienne mission « Figée »)
 ```
 *(Bloc ajouté le 2026-10-30, validé par Kinder.)*
 
