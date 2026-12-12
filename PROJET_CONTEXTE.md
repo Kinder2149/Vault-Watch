@@ -4,17 +4,15 @@
 
 ```
 STATUT DU PROJET : En production
-MISSION : Essai sur téléphone : sauvegarde cloud (S0 à S5), fusion des conflits (B6), notifications de sortie — En implémentation
-  Détail : regroupe trois missions codées (accord de Kinder du 2026-11-30) ; la vérification par une autre IA reste à faire pour chacune ; détail dans PLAN_V2.md
-  Étape : S0 Lire « Dernière tentative » sur le téléphone de Kinder — Planifiée — critère : ?
-  Étape : S1 à S4 — Close — critère : codées et essayées sur émulateur (370 tests verts)
-  Étape : S5 Vérification par une autre IA puis capture de Kinder — Planifiée — critère : ?
-  Étape : B6 Fusion des conflits, vérification par une autre IA puis essai de Kinder sur téléphone — Planifiée — critère : ?
-  Étape : Notifications de sortie (codées le 2026-09-27), essai de Kinder sur téléphone — Planifiée — critère : ?
-MISSION : Disponibilité des titres (A3) — Close — validée sur émulateur le 2026-11-10 (réserve : essai téléphone de Kinder à sa convenance) ; vérifié à l'écran sur émulateur (APK 2.3.6) : seuls les titres regardables restent dans « À voir ce soir », les autres vont dans « Pas encore disponible » avec leur pastille — réussi
-MISSION : Sagas regroupées (B3) — Close — validée sur émulateur le 2026-11-10 (réserve : essai téléphone de Kinder à sa convenance) ; vérifié à l'écran sur émulateur (APK 2.3.6) : deux films d'une saga sous « Saga … — 2 titres » dans l'ordre de sortie, « Sagas » remet à plat — réussi
-MISSION : Filtres unifiés (B1) — Close — validée sur émulateur le 2026-11-10 (réserve : essai téléphone de Kinder à sa convenance) ; vérifié à l'écran sur émulateur (APK 2.3.6) : « Sur mes plateformes » ne garde que les titres des 2 plateformes cochées — réussi
-MISSION : Recherche par mot-clé (B2) — Close — validée sur émulateur le 2026-11-10 (réserve : essai téléphone de Kinder à sa convenance) ; vérifié à l'écran sur émulateur (APK 2.3.6) : le mot-clé « marvel » donne films et séries, le filtre plateformes réduit la liste — réussi
+MISSION : Essai sur téléphone : sauvegarde cloud (S0 à S5), fusion des conflits (B6), notifications de sortie — En chantier
+ÉTAPE : S0 — Lire « Dernière tentative » sur le téléphone de Kinder — niveau à vérifier — À faire
+REPRISE
+  Fait : sauvegarde cloud S1 à S4 codées et essayées sur émulateur (370 tests verts) ; fusion des conflits B6 codée (500 tests verts) ; missions A3, B3, B1 et B2 closes sur émulateur le 2026-11-10
+  Reste : S0 (lecture sur téléphone), S5 (vérification par une autre IA puis capture de Kinder), B6 (vérification puis essai), notifications de sortie (essai de Kinder)
+  Prochaine action : demander à Kinder de lire « Dernière tentative » sur son téléphone (étape S0) et d'en noter la date dans PLAN_V2.md
+  Branche : à vérifier
+  Date : 2026-12-12
+SERVICES : section 2
 IDÉES PARQUÉES :
   - Mise en ligne et partage social (non décidé)
   - Relais Cloudflare pour la clé TMDB (décidé le 2026-09-26, pas construit ; ancienne mission « Figée »)
@@ -120,6 +118,16 @@ Les services de streaming n'exposent pas ces données : TMDB est la seule source
 13. **Filtres unifiés** : « Mes plateformes » (Réglages) et un panneau commun (type, année, genre, tri, sur mes plateformes) dans Mes listes, Découvrir, Ce soir et Recherche ; « Explorer » reste jusqu'à B2.
 14. **Recherche par mot-clé** : le mode « Mot-clé » (mots-clés TMDB, en anglais) remplace « Explorer » dans la Recherche ; mêmes filtres et « Sur mes plateformes ».
 15. **Fusion des conflits de sauvegarde** : « Fusionner » (union des titres, épisodes, visionnages, listes ; statut le plus avancé ; valeur du téléphone en cas de désaccord) dans l'écran de conflit.
+
+## 2. STACK ET SERVICES
+
+**Services** (R84)
+
+| Service | À quoi il sert | Outil d'accès | État |
+|---|---|---|---|
+| TMDB | Métadonnées des titres, affiches, disponibilité en streaming | à vérifier | à vérifier (relais Cloudflare pour la clé non construit) |
+| Google Drive | Sauvegarde et restauration (Drive de l'utilisateur) | à vérifier | à vérifier |
+| Google Play Console | Publication Android | à vérifier | à vérifier (Play Store depuis le 2026-09-15) |
 
 ## Architecture (3 couches, strict)
 Tout tient dans `client/`, il n'y a plus de séparation par processus :
@@ -280,3 +288,27 @@ Décisions de fond :
 - **B6** : 3ᵉ choix du conflit, « Fusionner », proposé en premier ; union des titres, épisodes vus, visionnages, listes ; statut le plus
   avancé ; abandon et notes : valeur du téléphone ; résumé avant d'appliquer ; résultat renvoyé au Drive. Limite assumée : un titre
   supprimé sur un appareil peut revenir.
+
+## 9. BACKLOG
+
+### Sorti du bloc STATUT le 2026-12-12
+
+Ancien bloc conservé mot pour mot (missions closes ou en attente, étapes, idées et notes qui ne tiennent pas dans le nouveau bloc) :
+
+```
+STATUT DU PROJET : En production
+MISSION : Essai sur téléphone : sauvegarde cloud (S0 à S5), fusion des conflits (B6), notifications de sortie — En implémentation
+  Détail : regroupe trois missions codées (accord de Kinder du 2026-11-30) ; la vérification par une autre IA reste à faire pour chacune ; détail dans PLAN_V2.md
+  Étape : S0 Lire « Dernière tentative » sur le téléphone de Kinder — Planifiée — critère : ?
+  Étape : S1 à S4 — Close — critère : codées et essayées sur émulateur (370 tests verts)
+  Étape : S5 Vérification par une autre IA puis capture de Kinder — Planifiée — critère : ?
+  Étape : B6 Fusion des conflits, vérification par une autre IA puis essai de Kinder sur téléphone — Planifiée — critère : ?
+  Étape : Notifications de sortie (codées le 2026-09-27), essai de Kinder sur téléphone — Planifiée — critère : ?
+MISSION : Disponibilité des titres (A3) — Close — validée sur émulateur le 2026-11-10 (réserve : essai téléphone de Kinder à sa convenance) ; vérifié à l'écran sur émulateur (APK 2.3.6) : seuls les titres regardables restent dans « À voir ce soir », les autres vont dans « Pas encore disponible » avec leur pastille — réussi
+MISSION : Sagas regroupées (B3) — Close — validée sur émulateur le 2026-11-10 (réserve : essai téléphone de Kinder à sa convenance) ; vérifié à l'écran sur émulateur (APK 2.3.6) : deux films d'une saga sous « Saga … — 2 titres » dans l'ordre de sortie, « Sagas » remet à plat — réussi
+MISSION : Filtres unifiés (B1) — Close — validée sur émulateur le 2026-11-10 (réserve : essai téléphone de Kinder à sa convenance) ; vérifié à l'écran sur émulateur (APK 2.3.6) : « Sur mes plateformes » ne garde que les titres des 2 plateformes cochées — réussi
+MISSION : Recherche par mot-clé (B2) — Close — validée sur émulateur le 2026-11-10 (réserve : essai téléphone de Kinder à sa convenance) ; vérifié à l'écran sur émulateur (APK 2.3.6) : le mot-clé « marvel » donne films et séries, le filtre plateformes réduit la liste — réussi
+IDÉES PARQUÉES :
+  - Mise en ligne et partage social (non décidé)
+  - Relais Cloudflare pour la clé TMDB (décidé le 2026-09-26, pas construit ; ancienne mission « Figée »)
+```
