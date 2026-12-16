@@ -1,31 +1,54 @@
 # PROJET_CONTEXTE — Vault Watch
 
+> Source de vérité absolue. Lire EN ENTIER avant toute action.
+> Toute décision qui contredit ce fichier est interdite.
+> Si une demande sort de ce cadre : poser UNE question avant d'agir.
+
+**Famille** : Perso
+**Dernière mise à jour** : 2026-12-16
+
+---
+
 ## STATUT — fait foi pour les statuts (lu par Pilotage)
 
 ```
 STATUT DU PROJET : En production
 MISSION : Essai sur téléphone : sauvegarde cloud (S0 à S5), fusion des conflits (B6), notifications de sortie — En chantier
-ÉTAPE : S0 — Lire « Dernière tentative » sur le téléphone de Kinder — niveau à vérifier — À faire
 REPRISE
   Fait : sauvegarde cloud S1 à S4 codées et essayées sur émulateur (370 tests verts) ; fusion des conflits B6 codée (500 tests verts) ; missions A3, B3, B1 et B2 closes sur émulateur le 2026-11-10
   Reste : S0 (lecture sur téléphone), S5 (vérification par une autre IA puis capture de Kinder), B6 (vérification puis essai), notifications de sortie (essai de Kinder)
   Prochaine action : demander à Kinder de lire « Dernière tentative » sur son téléphone (étape S0) et d'en noter la date dans PLAN_V2.md
-  Branche : à vérifier
-  Date : 2026-12-12
+  Branche : main, dépôt Kinder2149/Vault-Watch
+  Date : 2026-12-16
 SERVICES : section 2
 IDÉES PARQUÉES :
   - Mise en ligne et partage social (non décidé)
   - Relais Cloudflare pour la clé TMDB (décidé le 2026-09-26, pas construit ; ancienne mission « Figée »)
 ```
-*(Bloc ajouté le 2026-10-30, validé par Kinder.)*
 
-## But du projet
+---
+
+## 1. IDENTITÉ
+
+| Champ | Valeur |
+|---|---|
+| Nom | Vault Watch |
+| Famille | Perso |
+| Type | Mobile (application Android, Capacitor + React) |
+| Profil de design | à vérifier |
+| Objectif (1 phrase) | Suivre ses films et séries (vu, à voir, progression par épisode) en remplacement de TVShowTime. |
+| Statut | Voir le bloc STATUT en tête de fichier |
+| Publié | Play Store depuis le 2026-09-15 (voir « But du projet ») |
+| Utilisateurs | Kinder (usage personnel, plusieurs profils locaux possibles sur l'appareil) |
+| Dernière mise à jour | 2026-12-16 |
+
+### But du projet
 
 **Publié : Play Store depuis le 15/09/2026** (production ; test fermé depuis le 17/08/2026 ; dernière mise à jour le 29/10/2026 ; Play Console, constat du 2026-11-28)
 Application personnelle de suivi de films et séries, en remplacement de TVShowTime (arrêté).
 Permet de savoir, pour chaque film ou série, ce qu'on a vu, ce qu'on veut voir, et — pour les séries — d'en suivre la progression épisode par épisode.
 
-## Où en est le projet (2026-09-19)
+### Où en est le projet (2026-09-19)
 **Application Android publiée sous le nom « Vault Watch », version 2.1** (2026-09-03 — la 2.0 du
 2026-08-27 portait l'ancien nom). Une passe de corrections issue des retours du 10 septembre est
 faite ; elle a été **validée à l'écran dans un navigateur en largeur téléphone le 2026-09-19**
@@ -73,14 +96,14 @@ future — il n'est plus utilisé par l'application.
   tests verts, mais **jamais vu à l'écran**. Sera la 2.3.1. Détail : `CHANGELOG.md`.
 - Reste : APK de test → essai de Kinder sur téléphone → accord → fusion → 2.3.1 après validation de la 2.3.
 
-## Utilisateur & horizon
+### Utilisateur & horizon
 - **Aujourd'hui** : usage personnel, sur téléphone, hors ligne pour le suivi (le réseau ne
   sert qu'au catalogue). Gestion de **profils locaux** : plusieurs profils sur le même
   appareil, sans compte ni mot de passe.
 - **Cible gardée, non décidée** : mise en ligne et ouverture à quelques proches. Voir
   « Ce qui reste ouvert ».
 
-## Profils
+### Profils
 Le suivi appartient à un **profil** identifié par un **UUID portable** (pas un numéro de
 ligne local). Raison : c'est la brique qui permet, le jour d'une mise en ligne, de rattacher
 un profil local à un compte en ligne **sans re-migrer ni perdre ses données**. C'est aussi
@@ -90,12 +113,42 @@ ce qui fait fonctionner la sauvegarde et la restauration entre appareils.
 - Aucun mot de passe. Les données d'un profil ne quittent l'appareil que par une sauvegarde
   demandée ou automatique, vers le Drive de l'utilisateur.
 
-## Source des données
+### Source des données
 Les métadonnées (titres, synopsis, casting, saisons, épisodes, affiches, durées, dates de
 sortie, disponibilité en streaming) proviennent de l'API **TMDB**, dans la langue choisie.
 Les services de streaming n'exposent pas ces données : TMDB est la seule source.
 
-## Périmètre construit
+---
+
+## 2. STACK ET SERVICES
+
+**Services** (R84)
+
+| Service | À quoi il sert | Outil d'accès | État |
+|---|---|---|---|
+| TMDB | Métadonnées des titres, affiches, disponibilité en streaming | à vérifier | à vérifier (relais Cloudflare pour la clé non construit) |
+| Google Drive | Sauvegarde et restauration (Drive de l'utilisateur) | à vérifier | à vérifier |
+| Google Play Console | Publication Android | à vérifier | à vérifier (Play Store depuis le 2026-09-15) |
+
+---
+
+## 3. ARCHITECTURE
+
+Tout tient dans `client/`, il n'y a plus de séparation par processus :
+- **UI** : les écrans React (`client/src/components/`).
+- **Logique** : `store.js` (règles métier), `backup.js` (sauvegarde), `api.js` (porte unique
+  entre l'UI et le reste).
+- **Données** : `db.js` (SQLite embarqué) et `tmdb.js` (catalogue externe).
+
+Une seule pièce écrite spécialement pour Android : `DriveAuthPlugin.java`, qui renouvelle
+l'autorisation Drive sans réafficher l'écran de compte Google.
+
+---
+
+## 4. FONCTIONNALITÉS
+
+**✅ Stables** (périmètre construit)
+
 1. **Chercher** un film ou une série : par titre, par acteur, par genre. Par acteur, par genre
    et dans les tendances, les titres déjà suivis sont masqués.
 2. **Suivre** un titre, avec 4 statuts : à voir, en cours, vu, abandonné.
@@ -119,27 +172,28 @@ Les services de streaming n'exposent pas ces données : TMDB est la seule source
 14. **Recherche par mot-clé** : le mode « Mot-clé » (mots-clés TMDB, en anglais) remplace « Explorer » dans la Recherche ; mêmes filtres et « Sur mes plateformes ».
 15. **Fusion des conflits de sauvegarde** : « Fusionner » (union des titres, épisodes, visionnages, listes ; statut le plus avancé ; valeur du téléphone en cas de désaccord) dans l'écran de conflit.
 
-## 2. STACK ET SERVICES
+**🚧 En cours** (mission actuelle uniquement)
+- Essai sur téléphone (sauvegarde cloud, fusion des conflits, notifications de sortie) : voir le bloc STATUT
 
-**Services** (R84)
+**❌ Bugs connus**
+- à vérifier (aucun relevé à la remise à plat du 2026-12-16)
 
-| Service | À quoi il sert | Outil d'accès | État |
-|---|---|---|---|
-| TMDB | Métadonnées des titres, affiches, disponibilité en streaming | à vérifier | à vérifier (relais Cloudflare pour la clé non construit) |
-| Google Drive | Sauvegarde et restauration (Drive de l'utilisateur) | à vérifier | à vérifier |
-| Google Play Console | Publication Android | à vérifier | à vérifier (Play Store depuis le 2026-09-15) |
+**🔒 Hors scope**
+- Mise en ligne et partage social : non décidé (voir section 9)
 
-## Architecture (3 couches, strict)
-Tout tient dans `client/`, il n'y a plus de séparation par processus :
-- **UI** : les écrans React (`client/src/components/`).
-- **Logique** : `store.js` (règles métier), `backup.js` (sauvegarde), `api.js` (porte unique
-  entre l'UI et le reste).
-- **Données** : `db.js` (SQLite embarqué) et `tmdb.js` (catalogue externe).
+---
 
-Une seule pièce écrite spécialement pour Android : `DriveAuthPlugin.java`, qui renouvelle
-l'autorisation Drive sans réafficher l'écran de compte Google.
+## 5. RÈGLES SPÉCIFIQUES AU PROJET
 
-## Décisions figées
+- 3 couches uniquement (UI / Logique / Données).
+- Maximum 5 fichiers de documentation : `PROJET_CONTEXTE.md`, `PLAN_V2.md`,
+  `PLAN_ANDROID.md`, `README.md`, `CHANGELOG.md`.
+- Aucune structure créée « pour le futur ».
+- Le plafond V1 « 20 modules » a été volontairement relevé pour la V2 (voir `PLAN_V2.md`).
+
+---
+
+## 6. DÉCISIONS FIGÉES
 - **[DÉCIDÉ, PAS ENCORE CONSTRUIT — aujourd'hui la clé est toujours embarquée] Relais Cloudflare Workers pour la clé TMDB (2026-09-26, remplace la décision « aucun
   serveur » ci-dessous pour ce seul usage).** La clé TMDB de Kinder n'est plus embarquée dans
   l'application : un relais gratuit, hébergé sur Cloudflare Workers, la garde secrète et
@@ -207,40 +261,12 @@ l'autorisation Drive sans réafficher l'écran de compte Google.
 - **Règle de schéma (2026-10-03).** Aucun commentaire SQL ni apostrophe/point-virgule parasite dans le
   schéma de `db.js` : le moteur SQLite du téléphone s'y étrangle et l'application ne démarre plus.
 
-## Contraintes projet
-- 3 couches uniquement (UI / Logique / Données).
-- Maximum 5 fichiers de documentation : `PROJET_CONTEXTE.md`, `PLAN_V2.md`,
-  `PLAN_ANDROID.md`, `README.md`, `CHANGELOG.md`.
-- Aucune structure créée « pour le futur ».
-- Le plafond V1 « 20 modules » a été volontairement relevé pour la V2 (voir `PLAN_V2.md`).
-
-## Ce qui reste ouvert
-- **Amis par code (codé, embarqué dans la 2.3 le 2026-10-03 ; ex-« cadré, rien de codé »)** : fiche partagée facultative sur
-  Firebase, sans compte, sauvegarde privée toujours sur le Drive de l'utilisateur. Si elle est
-  construite, elle **modifie** deux décisions figées (« aucun serveur », « données sur
-  l'appareil ») — uniquement pour cette fiche facultative — et impose de mettre à jour le
-  questionnaire Play Store et la politique de confidentialité *avant* publication. Détail dans
-  `PLAN_V2.md`, point 4 bis.
-- **La mise en ligne** — idée conservée, **non décidée**. Elle conditionne tout ce qui est
-  social (voir les profils d'autres utilisateurs, partager des listes). Ce n'est pas une
-  fonction de plus : c'est le moment où l'application cesse d'être locale, avec hébergement,
-  comptes, base PostgreSQL, données partagées, RGPD et modération. À trancher comme une
-  décision de projet, pas comme une tranche de développement.
-- Les idées notées dans `PLAN_V2.md` et pas encore faites : l'onglet « Découvrir » (à cadrer)
-  et les suggestions qui reviennent trop souvent (attend une capture de Kinder).
-- **Retours d'usage du 2026-09-10** : tous traités le 2026-09-11 et validés à l'écran le
-  2026-09-19 (détail dans `PLAN_V2.md`, point 13). **Reste l'essai sur l'appareil** pour les
-  gestes propres au téléphone, puis publication en 2.2.
-
-- **Retours d'essai du 2026-10-25** : 18 points notés (11 anomalies, 7 nouveautés), **rien de
-  codé**. Liste, ordre proposé et cases à cocher dans `PLAN_V2.md`, « Retours d'essai du 2026-10-25 ».
-
-## Décision du 2026-10-03 — la 2.3 publie les amis
+### Décision du 2026-10-03 — la 2.3 publie les amis
 Le partage (amis par code) est allumé dans la version publiée (`client/.env.production`). Les deux décisions figées
 « aucun serveur » et « données sur l'appareil » sont donc modifiées pour cette seule fiche facultative (Firebase).
 L'avatar en photo part en miniature de 48 px. Politique de confidentialité et formulaire Play Store mis en conformité.
 
-## Décision du 2026-10-26 — logique de la sauvegarde cloud (FIGÉE, validée par Kinder)
+### Décision du 2026-10-26 — logique de la sauvegarde cloud (FIGÉE, validée par Kinder)
 Constat (essai émulateur, compte de test, build debug) : le circuit Drive marche, mais la logique d'ensemble est
 incohérente — un seul déclencheur sérieux (quitter l'application, non garanti sous Android), un bandeau
 « modifications non sauvegardées » affiché dès la première modification alors que l'envoi automatique est prévu, et
@@ -258,13 +284,13 @@ des échecs réels (conflit, autorisation, réseau) sans message clair.
 - **Inconnue restante** : sur le téléphone de Kinder, l'échec vient-il d'un conflit ou de la clé de signature du Play Store
   (clé de debug enregistrée chez Google : essai émulateur réussi) ? Lecture de « Dernière tentative » demandée (étape S0).
 
-## Décision du 2026-10-27 — permission Android ACCESS_NETWORK_STATE (validée par Kinder)
+### Décision du 2026-10-27 — permission Android ACCESS_NETWORK_STATE (validée par Kinder)
 La permission est ajoutée à `AndroidManifest.xml` (le test `configuration.test.js` la liste explicitement). Raison, constatée
 sur émulateur : sans elle le WebView ne voit jamais la connexion changer, donc la sauvegarde ne reprend pas au retour du
 réseau. Permission « normale » : aucune fenêtre de demande à l'utilisateur, aucun lien avec le formulaire « Sécurité des
 données », mais elle figure dans la liste des autorisations de la fiche Play Store. Tout ajout de permission se décide ainsi.
 
-## Décision du 2026-10-27 — feuille de route des retours du 25/10 (FIGÉE, validée par Kinder)
+### Décision du 2026-10-27 — feuille de route des retours du 25/10 (FIGÉE, validée par Kinder)
 Cinq missions, **une à la fois**, dans cet ordre, chacune avec ses phases 3 à 6 et un critère de fin écrit par Kinder :
 1. **A3 — Disponibilité des titres** (socle commun).
 2. **B3 — Sagas regroupées** dans les vues de liste.
@@ -289,26 +315,69 @@ Décisions de fond :
   avancé ; abandon et notes : valeur du téléphone ; résumé avant d'appliquer ; résultat renvoyé au Drive. Limite assumée : un titre
   supprimé sur un appareil peut revenir.
 
+---
+
+## 7. FICHIERS DE DOCUMENTATION
+
+| Fichier | Statut | Note |
+|---|---|---|
+| PROJET_CONTEXTE.md | ✅ Obligatoire | |
+| CHANGELOG.md | ✅ Obligatoire | |
+| CLAUDE.md | ✅ Présent | |
+| README.md | ✅ Présent | démarrer, construire, tests |
+| PLAN_V2.md | ✅ Présent | plan de la V2, retours d'essai |
+
+Maximum 5 fichiers .md (hors graphify-out/ et dossier d'archive).
+
+
+---
+
+## 8. SESSION EN COURS
+
+**Graphify :** ☐ GRAPH_REPORT.md présent (daté du 2026-10-27, en retard sur le dernier commit : mise à jour à l'étape 8 de la mission « Remise à plat des fiches »)
+**Objectif de la session :** aucune session ouverte
+**Fichiers concernés :** —
+**Hors scope cette session :** —
+**Résultat fin de session :** —
+**Graphe mis à jour :** ☐ Non
+
+
+---
+
 ## 9. BACKLOG
 
-### Sorti du bloc STATUT le 2026-12-12
+> Missions à venir, numérotées dans l'ordre où elles passeront.
 
-Ancien bloc conservé mot pour mot (missions closes ou en attente, étapes, idées et notes qui ne tiennent pas dans le nouveau bloc) :
+1. Fin de l'essai sur téléphone (mission active, voir le bloc STATUT) : S0 lire « Dernière tentative » sur le téléphone de Kinder ; S5 vérification par une autre IA puis capture de Kinder ; B6 fusion des conflits, vérification puis essai de Kinder ; notifications de sortie (codées le 2026-09-27), essai de Kinder. Niveau et critère de chaque étape : à vérifier (détail dans `PLAN_V2.md`).
+2. Retours d'essai du 2026-10-25 : 18 points notés, liste et ordre dans `PLAN_V2.md`.
+3. Relais Cloudflare pour la clé TMDB (décidé le 2026-09-26, pas construit).
 
-```
-STATUT DU PROJET : En production
-MISSION : Essai sur téléphone : sauvegarde cloud (S0 à S5), fusion des conflits (B6), notifications de sortie — En implémentation
-  Détail : regroupe trois missions codées (accord de Kinder du 2026-11-30) ; la vérification par une autre IA reste à faire pour chacune ; détail dans PLAN_V2.md
-  Étape : S0 Lire « Dernière tentative » sur le téléphone de Kinder — Planifiée — critère : ?
-  Étape : S1 à S4 — Close — critère : codées et essayées sur émulateur (370 tests verts)
-  Étape : S5 Vérification par une autre IA puis capture de Kinder — Planifiée — critère : ?
-  Étape : B6 Fusion des conflits, vérification par une autre IA puis essai de Kinder sur téléphone — Planifiée — critère : ?
-  Étape : Notifications de sortie (codées le 2026-09-27), essai de Kinder sur téléphone — Planifiée — critère : ?
-MISSION : Disponibilité des titres (A3) — Close — validée sur émulateur le 2026-11-10 (réserve : essai téléphone de Kinder à sa convenance) ; vérifié à l'écran sur émulateur (APK 2.3.6) : seuls les titres regardables restent dans « À voir ce soir », les autres vont dans « Pas encore disponible » avec leur pastille — réussi
-MISSION : Sagas regroupées (B3) — Close — validée sur émulateur le 2026-11-10 (réserve : essai téléphone de Kinder à sa convenance) ; vérifié à l'écran sur émulateur (APK 2.3.6) : deux films d'une saga sous « Saga … — 2 titres » dans l'ordre de sortie, « Sagas » remet à plat — réussi
-MISSION : Filtres unifiés (B1) — Close — validée sur émulateur le 2026-11-10 (réserve : essai téléphone de Kinder à sa convenance) ; vérifié à l'écran sur émulateur (APK 2.3.6) : « Sur mes plateformes » ne garde que les titres des 2 plateformes cochées — réussi
-MISSION : Recherche par mot-clé (B2) — Close — validée sur émulateur le 2026-11-10 (réserve : essai téléphone de Kinder à sa convenance) ; vérifié à l'écran sur émulateur (APK 2.3.6) : le mot-clé « marvel » donne films et séries, le filtre plateformes réduit la liste — réussi
-IDÉES PARQUÉES :
-  - Mise en ligne et partage social (non décidé)
-  - Relais Cloudflare pour la clé TMDB (décidé le 2026-09-26, pas construit ; ancienne mission « Figée »)
-```
+### Ce qui reste ouvert
+- **Amis par code (codé, embarqué dans la 2.3 le 2026-10-03 ; ex-« cadré, rien de codé »)** : fiche partagée facultative sur
+  Firebase, sans compte, sauvegarde privée toujours sur le Drive de l'utilisateur. Si elle est
+  construite, elle **modifie** deux décisions figées (« aucun serveur », « données sur
+  l'appareil ») — uniquement pour cette fiche facultative — et impose de mettre à jour le
+  questionnaire Play Store et la politique de confidentialité *avant* publication. Détail dans
+  `PLAN_V2.md`, point 4 bis.
+- **La mise en ligne** — idée conservée, **non décidée**. Elle conditionne tout ce qui est
+  social (voir les profils d'autres utilisateurs, partager des listes). Ce n'est pas une
+  fonction de plus : c'est le moment où l'application cesse d'être locale, avec hébergement,
+  comptes, base PostgreSQL, données partagées, RGPD et modération. À trancher comme une
+  décision de projet, pas comme une tranche de développement.
+- Les idées notées dans `PLAN_V2.md` et pas encore faites : l'onglet « Découvrir » (à cadrer)
+  et les suggestions qui reviennent trop souvent (attend une capture de Kinder).
+- **Retours d'usage du 2026-09-10** : tous traités le 2026-09-11 et validés à l'écran le
+  2026-09-19 (détail dans `PLAN_V2.md`, point 13). **Reste l'essai sur l'appareil** pour les
+  gestes propres au téléphone, puis publication en 2.2.
+
+- **Retours d'essai du 2026-10-25** : 18 points notés (11 anomalies, 7 nouveautés), **rien de
+  codé**. Liste, ordre proposé et cases à cocher dans `PLAN_V2.md`, « Retours d'essai du 2026-10-25 ».
+
+---
+
+## 10. TESTS ET BANC D'ESSAI
+
+- Commandes : `npm test --prefix client` (N1, vitest) ; `npm run test:services --prefix client` ; `npm run test:regles` (règles Firebase, émulateur local). Détail : `README.md`.
+- Résumé du dernier N3 de `main` : à vérifier (500 tests verts relevés dans la fiche avant la remise à plat)
+- Rouges connus : à vérifier
+- Ouvrir en mode démonstration : à vérifier

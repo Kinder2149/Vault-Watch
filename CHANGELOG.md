@@ -4,6 +4,28 @@
 > `PLAN_ANDROID.md` et `PROJET_CONTEXTE.md`. Écrit le 2026-09-19 à partir de ces fichiers et de
 > l'historique de versions.
 
+## 2026-12-16 — Remise à plat de la fiche (mission « Remise à plat des fiches »)
+
+- Fiche remise au gabarit v9 (Famille Perso, sections 1 à 10, branche relevée). Ancien bloc STATUT retiré de la fiche, conservé ici mot pour mot :
+
+```
+STATUT DU PROJET : En production
+MISSION : Essai sur téléphone : sauvegarde cloud (S0 à S5), fusion des conflits (B6), notifications de sortie — En implémentation
+  Détail : regroupe trois missions codées (accord de Kinder du 2026-11-30) ; la vérification par une autre IA reste à faire pour chacune ; détail dans PLAN_V2.md
+  Étape : S0 Lire « Dernière tentative » sur le téléphone de Kinder — Planifiée — critère : ?
+  Étape : S1 à S4 — Close — critère : codées et essayées sur émulateur (370 tests verts)
+  Étape : S5 Vérification par une autre IA puis capture de Kinder — Planifiée — critère : ?
+  Étape : B6 Fusion des conflits, vérification par une autre IA puis essai de Kinder sur téléphone — Planifiée — critère : ?
+  Étape : Notifications de sortie (codées le 2026-09-27), essai de Kinder sur téléphone — Planifiée — critère : ?
+MISSION : Disponibilité des titres (A3) — Close — validée sur émulateur le 2026-11-10 (réserve : essai téléphone de Kinder à sa convenance) ; vérifié à l'écran sur émulateur (APK 2.3.6) : seuls les titres regardables restent dans « À voir ce soir », les autres vont dans « Pas encore disponible » avec leur pastille — réussi
+MISSION : Sagas regroupées (B3) — Close — validée sur émulateur le 2026-11-10 (réserve : essai téléphone de Kinder à sa convenance) ; vérifié à l'écran sur émulateur (APK 2.3.6) : deux films d'une saga sous « Saga … — 2 titres » dans l'ordre de sortie, « Sagas » remet à plat — réussi
+MISSION : Filtres unifiés (B1) — Close — validée sur émulateur le 2026-11-10 (réserve : essai téléphone de Kinder à sa convenance) ; vérifié à l'écran sur émulateur (APK 2.3.6) : « Sur mes plateformes » ne garde que les titres des 2 plateformes cochées — réussi
+MISSION : Recherche par mot-clé (B2) — Close — validée sur émulateur le 2026-11-10 (réserve : essai téléphone de Kinder à sa convenance) ; vérifié à l'écran sur émulateur (APK 2.3.6) : le mot-clé « marvel » donne films et séries, le filtre plateformes réduit la liste — réussi
+IDÉES PARQUÉES :
+  - Mise en ligne et partage social (non décidé)
+  - Relais Cloudflare pour la clé TMDB (décidé le 2026-09-26, pas construit ; ancienne mission « Figée »)
+```
+
 ## 2026-11-30 — Fiche remise d'aplomb (accord de Kinder : « Oui, corrige les fiches »)
 
 - « En production » (Play Store depuis le 15/09/2026). Sauvegarde cloud, fusion des conflits (B6, était « En attente (1) ») et notifications de sortie (était « En attente (2) »), toutes codées, regroupées en une mission « Essai sur téléphone » ; relais Cloudflare passé en idée. Rien n'est déclaré validé.
