@@ -4,6 +4,9 @@
 > `PLAN_ANDROID.md` et `PROJET_CONTEXTE.md`. Écrit le 2026-09-19 à partir de ces fichiers et de
 > l'historique de versions.
 
+## Version 2.5 (versionCode 9) — préparée le 2026-12-29, à publier
+- Numéro de version monté sur décision de Kinder. Aucun autre changement de code depuis la 2.4.
+
 ## 2026-12-16 — Remise à plat de la fiche (mission « Remise à plat des fiches »)
 
 - Fiche remise au gabarit v9 (Famille Perso, sections 1 à 10, branche relevée). Ancien bloc STATUT retiré de la fiche, conservé ici mot pour mot :

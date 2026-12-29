@@ -15,11 +15,11 @@
 STATUT DU PROJET : En production
 MISSION : Essai sur téléphone : sauvegarde cloud (S0 à S5), fusion des conflits (B6), notifications de sortie — En chantier
 REPRISE
-  Fait : sauvegarde cloud S1 à S4 codées et essayées sur émulateur (370 tests verts) ; fusion des conflits B6 codée (500 tests verts) ; missions A3, B3, B1 et B2 closes sur émulateur le 2026-11-10
-  Reste : S0 (lecture sur téléphone), S5 (vérification par une autre IA puis capture de Kinder), B6 (vérification puis essai), notifications de sortie (essai de Kinder)
-  Prochaine action : demander à Kinder de lire « Dernière tentative » sur son téléphone (étape S0) et d'en noter la date dans PLAN_V2.md
-  Branche : main, dépôt Kinder2149/Vault-Watch
-  Date : 2026-12-16
+  Fait : version montée à 2.5 (code 9) sur décision de Kinder du 2026-12-29 ; aucun autre changement de code depuis la 2.4, en ligne sur le Play Store depuis le 2026-10-29. Version d'essai construite sur le portable le 2026-12-29 (2.5, code 9, Android 16), non ouverte à l'écran. Avant cela : sauvegarde cloud S1 à S4, fusion B6, missions A3, B3, B1 et B2 essayées sur émulateur.
+  Reste : paquet signé 2.5 sur le PC fixe (section 9, « Publication de la 2.5 ») ; 3 tests à corriger, rouges parce que leurs dates d'exemple sont passées (1 dans recherche.test.js, 2 dans regardable.test.js) ; essai sur téléphone inchangé : S0, S5, B6, notifications de sortie (section 9, point 1).
+  Prochaine action : sur le PC fixe, suivre « Publication de la 2.5 » en section 9 à partir de l'étape V1
+  Branche : version-2.5 (à fusionner dans main après accord de Kinder), dépôt Kinder2149/Vault-Watch
+  Date : 2026-12-29
 SERVICES : section 2
 IDÉES PARQUÉES :
   - Mise en ligne et partage social (non décidé)
@@ -351,6 +351,15 @@ Maximum 5 fichiers .md (hors graphify-out/ et dossier d'archive).
 1. Fin de l'essai sur téléphone (mission active, voir le bloc STATUT) : S0 lire « Dernière tentative » sur le téléphone de Kinder ; S5 vérification par une autre IA puis capture de Kinder ; B6 fusion des conflits, vérification puis essai de Kinder ; notifications de sortie (codées le 2026-09-27), essai de Kinder. Niveau et critère de chaque étape : à vérifier (détail dans `PLAN_V2.md`).
 2. Retours d'essai du 2026-10-25 : 18 points notés, liste et ordre dans `PLAN_V2.md`.
 3. Relais Cloudflare pour la clé TMDB (décidé le 2026-09-26, pas construit).
+
+### Publication de la 2.5 : marche à suivre sur le PC fixe (écrite le 2026-12-29)
+- V1 : dans `V:\DEV\PROJETS\applications_web\Vault Watch`, `git status`. S'il y a du travail non enregistré : s'arrêter et le montrer à Kinder. C'est le premier point à regarder si son téléphone montre autre chose que la 2.4 du Play Store.
+- V2 : `git fetch`, `git switch version-2.5`, `git pull --ff-only`.
+- V3 : vérifier la présence, sans lire leur contenu, de `client/.env` et `client/android/signature.properties`.
+- V4 : `npm ci --prefix client`, puis `npm test --prefix client`. Seuls rouges attendus : les 3 tests de dates cités dans la REPRISE.
+- V5 : `npm run build --prefix client`, puis `npx cap sync android` dans `client`, puis `./gradlew bundleRelease` dans `client/android`. Paquet : `client/android/app/build/outputs/bundle/release/app-release.aab`.
+- V6 : contrôler le numéro (2.5, code 9) et la signature du paquet.
+- V7 (Kinder) : test interne dans la Play Console, essai sur téléphone, puis production. La 2.5 n'apporte aucune nouveauté par rapport à la 2.4, sauf travail retrouvé en V1.
 
 ### Ce qui reste ouvert
 - **Amis par code (codé, embarqué dans la 2.3 le 2026-10-03 ; ex-« cadré, rien de codé »)** : fiche partagée facultative sur
