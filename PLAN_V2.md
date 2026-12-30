@@ -239,7 +239,7 @@ fois la décision de mise en ligne prise.
 projet, et c'est pour elle que l'UUID portable des profils existe depuis la V1. Elle n'est
 pas décidée pour autant, et rien n'est engagé.
 
-### 4 bis. Amis par code — cadrage FIGÉ le 2026-10-03 (rien n'est codé)
+### 4 bis. Amis par code — cadrage FIGÉ le 2026-10-03 (codé depuis, embarqué dans la 2.3)
 Remplace l'ancienne lecture du point 4 : plus besoin d'une mise en ligne complète (serveur,
 PostgreSQL, comptes). Un seul service externe, **Firebase**, pour une seule chose : une
 **fiche partagée facultative**. Kinder accepte que cela modifie les décisions figées « aucun
