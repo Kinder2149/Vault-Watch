@@ -15,11 +15,11 @@
 STATUT DU PROJET : En production
 MISSION : Essai sur téléphone : sauvegarde cloud (S0 à S5), fusion des conflits (B6), notifications de sortie — En chantier
 REPRISE
-  Fait : version montée à 2.5 (code 9) sur décision de Kinder du 2026-12-29 ; aucun autre changement de code depuis la 2.4, en ligne sur le Play Store depuis le 2026-10-29. Version d'essai construite sur le portable le 2026-12-29 (2.5, code 9, Android 16), non ouverte à l'écran. Avant cela : sauvegarde cloud S1 à S4, fusion B6, missions A3, B3, B1 et B2 essayées sur émulateur.
-  Reste : paquet signé 2.5 sur le PC fixe (section 9, « Publication de la 2.5 ») ; 3 tests à corriger, rouges parce que leurs dates d'exemple sont passées (1 dans recherche.test.js, 2 dans regardable.test.js) ; essai sur téléphone inchangé : S0, S5, B6, notifications de sortie (section 9, point 1).
-  Prochaine action : sur le PC fixe, suivre « Publication de la 2.5 » en section 9 à partir de l'étape V1
+  Fait : paquet signé 2.5 (9) prêt sur le PC fixe (client/android/app/build/outputs/bundle/release/app-release.aab), même certificat que la 2.4 ; 500 tests verts ; vérifié le 2026-12-30. En ligne sur le Play Store : 2.4, depuis le 2026-10-29.
+  Reste : envoi de la 2.5 par Kinder (test interne, essai sur téléphone, puis production) ; essai sur téléphone inchangé : S0, S5, B6, notifications de sortie (section 9, point 1).
+  Prochaine action : Kinder envoie le paquet en test interne dans la Play Console, notes de version « Mise à jour technique. Aucune nouveauté par rapport à la version 2.4. »
   Branche : version-2.5 (à fusionner dans main après accord de Kinder), dépôt Kinder2149/Vault-Watch
-  Date : 2026-12-29
+  Date : 2026-12-30
 SERVICES : section 2
 IDÉES PARQUÉES :
   - Mise en ligne et partage social (non décidé)
