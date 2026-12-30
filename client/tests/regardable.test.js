@@ -59,7 +59,7 @@ describe('estRegardable', () => {
 describe('idée du soir', () => {
   const items = [
     titre(1, { providers: offres() }), // au cinéma
-    titre(2, { releaseDate: '2026-12-01' }), // à venir
+    titre(2, { releaseDate: '2099-12-01' }), // à venir
     titre(3, { providers: offres() }), // sorti sans streaming
     titre(4, { providers: offres({ flatrate: [NETFLIX] }) }), // disponible
     titre(5, { providers: offres({ rent: [APPLE] }) }), // location

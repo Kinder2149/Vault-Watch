@@ -1241,10 +1241,10 @@ automatique qui ne demande rien, chacun des deux choix.
 
 **Ce qui reste non vérifiable ici** : le comportement réel de Drive avec deux vrais appareils.
 
-## Retours d'essai du 2026-10-25 — 18 points notés, RIEN DE CODÉ
+## Retours d'essai du 2026-10-25 — 18 points notés, la plupart codés (dans la 2.4)
 
-> Source : essai de Kinder sur téléphone après la 2.3. Ce bloc sert de mémoire : aucun point n'est
-> encore cadré ni corrigé. On y revient mission par mission (phase 5 : cadrage d'étape, critère écrit
+> Source : essai de Kinder sur téléphone après la 2.3. Ce bloc sert de mémoire : la plupart des points
+> ont été codés du 26 au 28/10 et sont dans la 2.4 ; reste l'essai sur téléphone. On y revient mission par mission (phase 5 : cadrage d'étape, critère écrit
 > par Kinder, puis code). Case à cocher quand un point est corrigé **et** validé à l'écran.
 
 ### A. Anomalies (comportement attendu clair)

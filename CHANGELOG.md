@@ -6,6 +6,7 @@
 
 ## Version 2.5 (versionCode 9) — préparée le 2026-12-29, à publier
 - Numéro de version monté sur décision de Kinder. Aucun autre changement de code depuis la 2.4.
+- 2026-12-30 : paquet signé construit sur le PC fixe (même certificat que la 2.4), non envoyé ; 3 tests corrigés (dates d'exemple périmées, 500 verts) ; mentions périmées « rien de codé » corrigées.
 
 ## 2026-12-16 — Remise à plat de la fiche (mission « Remise à plat des fiches »)
 

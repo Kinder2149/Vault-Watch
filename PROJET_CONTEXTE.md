@@ -379,8 +379,8 @@ Maximum 5 fichiers .md (hors graphify-out/ et dossier d'archive).
   2026-09-19 (détail dans `PLAN_V2.md`, point 13). **Reste l'essai sur l'appareil** pour les
   gestes propres au téléphone, puis publication en 2.2.
 
-- **Retours d'essai du 2026-10-25** : 18 points notés (11 anomalies, 7 nouveautés), **rien de
-  codé**. Liste, ordre proposé et cases à cocher dans `PLAN_V2.md`, « Retours d'essai du 2026-10-25 ».
+- **Retours d'essai du 2026-10-25** : 18 points notés (11 anomalies, 7 nouveautés), la plupart
+  codés du 26 au 28/10 (dans la 2.4) ; reste l'essai sur téléphone. Liste, ordre proposé et cases à cocher dans `PLAN_V2.md`, « Retours d'essai du 2026-10-25 ».
 
 ---
 

@@ -148,8 +148,8 @@ describe('accueil : Tendances / Nouveautés / À venir', () => {
 
   it('les deux rubriques donnent des listes différentes', async () => {
     fauxTmdb((chemin, p) => ({
-      results: p['primary_release_date.gte'] > '2026-09-01'
-        ? [film(2, 'Pas encore sorti', '2026-11-01', 5)]
+      results: p['primary_release_date.gte'] > new Date().toISOString().slice(0, 10)
+        ? [film(2, 'Pas encore sorti', '2099-11-01', 5)]
         : [film(1, 'Déjà sorti', '2026-08-01', 5)],
     }));
     const nouveautes = await getRubrique({ rubrique: 'nouveautes', mediaType: 'movie' });
