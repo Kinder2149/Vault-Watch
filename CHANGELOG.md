@@ -4,6 +4,9 @@
 > `PLAN_ANDROID.md` et `PROJET_CONTEXTE.md`. Écrit le 2026-09-19 à partir de ces fichiers et de
 > l'historique de versions.
 
+## 2026-12-31 — 2.5 en ligne, essai sur téléphone attendu
+- [DOC] La mission passe « En attente de ton test » (S0, S5, B6, notifications) ; version-2.5 fusionnée dans main.
+
 ## Version 2.5 (versionCode 9) — préparée le 2026-12-29, à publier
 - Numéro de version monté sur décision de Kinder. Aucun autre changement de code depuis la 2.4.
 - 2026-12-30 : paquet signé construit sur le PC fixe (même certificat que la 2.4), non envoyé ; 3 tests corrigés (dates d'exemple périmées, 500 verts) ; mentions périmées « rien de codé » corrigées.
