@@ -339,7 +339,7 @@ Maximum 5 fichiers .md (hors graphify-out/ et dossier d'archive).
 **Fichiers concernés :** —
 **Hors scope cette session :** —
 **Résultat fin de session :** « Réparations » et « Ce soir » closes (2027-01-01)
-**Graphe mis à jour :** à confirmer ci-dessous
+**Graphe mis à jour :** code seulement (2027-01-01) ; documents et images non relus
 
 
 ---
