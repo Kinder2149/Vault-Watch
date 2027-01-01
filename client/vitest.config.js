@@ -10,6 +10,8 @@ import { defineConfig } from 'vitest/config';
 const ici = (chemin) => fileURLToPath(new URL(chemin, import.meta.url));
 
 export default defineConfig({
+  // Les tests d’écran dessinent de vrais composants .jsx, comme le fait l’application.
+  esbuild: { jsx: 'automatic' },
   resolve: {
     // Correspondance exacte : le stub sql.js doit pouvoir charger le vrai
     // 'sql.js/dist/sql-wasm.js' sans être redirigé vers lui-même.

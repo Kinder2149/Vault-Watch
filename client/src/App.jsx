@@ -134,6 +134,7 @@ export default function App() {
   const [statusMenu, setStatusMenu] = useState(null);
   const [showAbout, setShowAbout] = useState(false);
   const [showBackup, setShowBackup] = useState(false);
+  const [reconnexion, setReconnexion] = useState(false); // « Reconnecter » touché sur le bandeau
   const [showNotifications, setShowNotifications] = useState(false);
   const [showPlateformes, setShowPlateformes] = useState(false);
   const [, setNbPlateformes] = useState(0); // sert à relancer l'affichage quand le choix change
@@ -745,7 +746,10 @@ export default function App() {
     else if (showProfiles) setShowProfiles(false);
     else if (surcouche && !openDetail) surcouche.fermer(); // une fiche ouverte par-dessus se ferme d'abord
     else if (showAmis) setShowAmis(false);
-    else if (showBackup) setShowBackup(false);
+    else if (showBackup) {
+      setShowBackup(false);
+      setReconnexion(false);
+    }
     else if (showPlateformes) setShowPlateformes(false);
     else if (showNotifications) setShowNotifications(false);
     else if (showAbout) setShowAbout(false);
@@ -969,7 +973,13 @@ export default function App() {
       {rappelAffiche && !showBackup && (
         <div className="rappel panel panel--accent" role="alert">
           <span>{rappelAffiche.texte}</span>
-          <button className="btn" onClick={() => setShowBackup(true)}>
+          <button
+            className="btn"
+            onClick={() => {
+              setReconnexion(rappelAffiche.cause === 'autorisation');
+              setShowBackup(true);
+            }}
+          >
             {rappelAffiche.action}
           </button>
           <button
@@ -1365,7 +1375,11 @@ export default function App() {
           profileId={activeProfile}
           profileName={profiles.find((p) => p.id === activeProfile)?.name || 'Mon profil'}
           onRestored={handleRestored}
-          onClose={() => setShowBackup(false)}
+          onClose={() => {
+            setShowBackup(false);
+            setReconnexion(false);
+          }}
+          reconnecter={reconnexion}
         />
       )}
 

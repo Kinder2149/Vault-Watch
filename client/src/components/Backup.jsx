@@ -21,13 +21,12 @@ import {
   reglerSauvegardeAuto,
   hasPendingChanges,
   forgetCloudState,
-  cloudRestoreSuggestions,
+  connecterEtSauvegarder,
 } from '../backup.js';
 import { decrireFusion } from '../fusion.js';
 import { saveTextFile, readTextFile, backupFileName } from '../files.js';
 import { useEnLigne } from '../reseau.js';
 import {
-  connect as connectGoogle,
   disconnect as disconnectGoogle,
   getAccount as getGoogleAccount,
   getAccessToken as getGoogleAccessToken,
@@ -48,7 +47,7 @@ const dateLisible = (d) =>
     hour: '2-digit',
     minute: '2-digit',
   });
-export default function Backup({ profileId, profileName, onRestored, onClose }) {
+export default function Backup({ profileId, profileName, onRestored, onClose, reconnecter = false }) {
   const [busy, setBusy] = useState('');
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
@@ -102,30 +101,45 @@ export default function Backup({ profileId, profileName, onRestored, onClose }) 
     setError('');
   }
 
+  // « Se connecter » et « Reconnecter » : écran Google, puis envoi (voir `connecterEtSauvegarder`).
   async function handleConnect() {
     reset();
     setBusy('google');
     try {
-      const connected = await connectGoogle();
-      if (!connected) return; // l'utilisateur a annulé
-      setAccount(connected);
-      setNote(`Connecté en tant que ${connected.email || connected.displayName}.`);
-
+      const { compte, jeton, proposables, profils } = await connecterEtSauvegarder();
+      setAccount(compte);
       // Appareil neuf : plutôt que de laisser l'utilisateur chercher comment
-      // récupérer son suivi, on va voir tout de suite si son Drive en contient
-      // un — l'autorisation vient d'être accordée, elle est encore valable.
-      const jeton = await getGoogleAccessToken({ interactive: false });
-      if (!jeton) return;
-      const proposables = await cloudRestoreSuggestions(jeton);
+      // récupérer son suivi, on le lui propose tout de suite.
       if (proposables.length > 0) {
+        setNote(`Connecté en tant que ${compte.email || compte.displayName}.`);
         setCloudPending({ jeton, sauvegardes: proposables, spontane: true });
+        return;
       }
+      setConflit(null);
+      setLastBackup(lastCloudBackup());
+      setPendingChanges(hasPendingChanges());
+      setNote(
+        `Connecté en tant que ${compte.email || compte.displayName}. Sauvegarde envoyée dans ton Drive (${profils} profil${
+          profils > 1 ? 's' : ''
+        }).`
+      );
     } catch (e) {
-      setError(e.message);
+      setAccount(getGoogleAccount());
+      if (e instanceof ConflitSauvegarde) await presenterConflit(e.conflits);
+      else setError(e.message);
     } finally {
       setBusy('');
     }
   }
+
+  // Ouvert par le bouton « Reconnecter » du bandeau : l'écran Google s'ouvre sans second geste.
+  const reconnexionLancee = useRef(false);
+  useEffect(() => {
+    if (!reconnecter || reconnexionLancee.current) return;
+    reconnexionLancee.current = true;
+    handleConnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function handleDisconnect() {
     reset();
@@ -397,6 +411,7 @@ export default function Backup({ profileId, profileName, onRestored, onClose }) 
 
           <section className="panel">
           <h3 className="panel__title">Sauvegarde cloud</h3>
+          {error && <p className="message message--erreur" role="alert">{error}</p>}
           {!googleSupported() ? (
             <p>
               La connexion Google n’est disponible que dans l’application
@@ -417,8 +432,12 @@ export default function Backup({ profileId, profileName, onRestored, onClose }) 
                 <strong>{etat.titre}</strong>
                 <span className="hint">{etat.detail}</span>
                 {etat.action && (
-                  <button className="btn" onClick={handleCloudBackup} disabled={!!busy}>
-                    {busy === 'cloud' ? 'En cours…' : etat.action}
+                  <button
+                    className="btn"
+                    onClick={etat.cause === 'autorisation' ? handleConnect : handleCloudBackup}
+                    disabled={!!busy}
+                  >
+                    {busy ? 'En cours…' : etat.action}
                   </button>
                 )}
               </div>
@@ -634,7 +653,6 @@ export default function Backup({ profileId, profileName, onRestored, onClose }) 
           </section>
 
           {note && <p className="message message--ok">{note}</p>}
-          {error && <p className="message message--erreur">{error}</p>}
         </div>
       </div>
     </div>

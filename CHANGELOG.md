@@ -4,6 +4,27 @@
 > `PLAN_ANDROID.md` et `PROJET_CONTEXTE.md`. Écrit le 2026-09-19 à partir de ces fichiers et de
 > l'historique de versions.
 
+## 2027-01-01 — Réparations, retouche après vérification
+- [FIX] La question « cocher les épisodes précédents ? » disparaît dès qu'une autre action change les épisodes cochés ; paquet 2.6 (code 10) refabriqué, non envoyé.
+
+## 2027-01-01 — Réparations, VA5 : version de test 2.6
+- [CHORE] Contrôles de clôture (523 tests et 20 tests de règles verts) ; numéro monté en 2.6 (versionCode 10) et paquet signé pour le test interne Play (`apk-test/vault-watch-2.6.aab`), non envoyé.
+
+## 2027-01-01 — Réparations, VA4 : épisodes précédents et synopsis
+- [FEAT] Cocher un épisode propose de cocher tous les précédents diffusés, saisons précédentes comprises ; le synopsis d'une série suivie passe sous les épisodes. À essayer sur téléphone.
+
+## 2027-01-01 — Réparations, VA3 : contenus de Découverte et Suggestion échangés
+- [FIX] Dans « Ce soir », « Découverte » montre les tendances et nouveautés (TMDB) et « Suggestion » les recommandations calculées d'après ton suivi. À essayer sur téléphone.
+
+## 2027-01-01 — Réparations, VA2 : titres lisibles
+- [FIX] Catalogue en français : titre français, sinon anglais ; en chinois, japonais ou coréen seulement, le titre n'est plus proposé (la recherche par titre et les listes le gardent). À essayer sur téléphone.
+
+## 2027-01-01 — Réparations, VA1 : reconnexion Google
+- [FIX] « Reconnecter » (bandeau et Réglages > Sauvegarde) ouvre l'écran Google puis envoie la sauvegarde ; tout échec est affiché. « Se connecter » envoie aussi la sauvegarde. À essayer sur téléphone.
+
+## 2027-01-01 — Mission « Essai sur téléphone » close
+- [DOC] Sauvegarde cloud et fusion des conflits validées par Kinder ; « Dernière tentative » et notifications de sortie reportées au test final de « Réparations ».
+
 ## 2026-12-31 — 2.5 en ligne, essai sur téléphone attendu
 - [DOC] La mission passe « En attente de ton test » (S0, S5, B6, notifications) ; version-2.5 fusionnée dans main.
 

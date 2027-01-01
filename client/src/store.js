@@ -411,6 +411,28 @@ function airedOnly(episodes) {
     .map((e) => e.episodeNumber);
 }
 
+// Épisodes diffusés et non cochés qui précèdent celui-ci, saisons précédentes comprises
+// (les spéciaux, en saison 0, ne font pas partie de la structure) :
+// [{ season, numeros }], vide quand il n'y a rien à rattraper.
+export async function episodesPrecedents(profileId, seriesId, season, episode) {
+  const { seasons } = await getSeriesStructure(seriesId);
+  const vus = new Set(
+    (await listWatchedEpisodes(profileId, seriesId)).map((e) => `${e.season}-${e.episode}`)
+  );
+  const saisons = seasons
+    .map((s) => s.seasonNumber)
+    .filter((n) => n >= 1 && n <= season)
+    .sort((a, b) => a - b);
+  const groupes = [];
+  for (const n of saisons) {
+    const numeros = airedOnly(await getEpisodes(seriesId, n)).filter(
+      (e) => (n < season || e < episode) && !vus.has(`${n}-${e}`)
+    );
+    if (numeros.length > 0) groupes.push({ season: n, numeros });
+  }
+  return groupes;
+}
+
 // Saisons d'une série avec, pour chacune, le nombre d'épisodes diffusés et le
 // nombre d'épisodes vus. Sert à la fiche : elle peut afficher l'avancement de
 // chaque saison et proposer de la cocher entière sans avoir à la déplier.

@@ -17,8 +17,8 @@ import { ideeDuSoir, depuisLibelle, aujourdhui } from '../idee.js';
 // Page « Quoi regarder ce soir ? », en deux sous-onglets :
 //   - « En attente »  : ce qui est déjà dans le suivi et reste à regarder
 //                       (séries en cours, pas encore sorti, à voir) ;
-//   - « Découverte »  : les recommandations calculées d'après ce qu'on a vu ;
-//   - « Suggestion »  : Tendances, Nouveautés, À venir (catalogue TMDB).
+//   - « Découverte »  : Tendances, Nouveautés, À venir (catalogue TMDB) ;
+//   - « Suggestion »  : les recommandations calculées d'après ce qu'on a vu.
 // Les trois sous-onglets restent montés en permanence : chacun garde ainsi son
 // propre état de scroll, qu'on restaure au changement de sous-onglet.
 // Ils ne s'empilent pas dans la navigation : le retour d'Android remonte
@@ -317,6 +317,21 @@ export default function Tonight({
         className={`pane ${subTab === 'decouverte' ? '' : 'pane--hidden'}`}
         role="tabpanel"
       >
+        <Rubriques
+          suivi={suivi}
+          dejaChezMoi={dejaChezMoi}
+          cardProps={cardProps}
+          resetKey={catalogLang}
+          filtres={filtres}
+          onFiltres={onFiltres}
+          barre={barre}
+        />
+      </div>
+
+      <div
+        className={`pane ${subTab === 'suggestion' ? '' : 'pane--hidden'}`}
+        role="tabpanel"
+      >
         <Suggestions
           items={items}
           suggestions={suggestions}
@@ -327,21 +342,6 @@ export default function Tonight({
           onFiltres={onFiltres}
           barre={barre}
           embedded
-        />
-      </div>
-
-      <div
-        className={`pane ${subTab === 'suggestion' ? '' : 'pane--hidden'}`}
-        role="tabpanel"
-      >
-        <Rubriques
-          suivi={suivi}
-          dejaChezMoi={dejaChezMoi}
-          cardProps={cardProps}
-          resetKey={catalogLang}
-          filtres={filtres}
-          onFiltres={onFiltres}
-          barre={barre}
         />
       </div>
     

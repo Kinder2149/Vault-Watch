@@ -322,6 +322,7 @@ import {
   deleteDriveFile,
   getAccessToken,
   getAccount,
+  connect,
 } from './google.js';
 
 const PENDING_KEY = 'cloud-pending';
@@ -600,6 +601,18 @@ export async function sauvegardeAutomatique() {
   } finally {
     autoEnCours = false;
   }
+}
+
+// « Reconnecter » et « Se connecter » : l'écran Google, puis la sauvegarde part aussitôt.
+// Si le Drive contient un suivi absent d'ici, on le rend (`proposables`) sans rien envoyer.
+// Un conflit remonte tel quel : rien n'est écrasé.
+export async function connecterEtSauvegarder() {
+  const compte = await connect();
+  const jeton = await getAccessToken({ interactive: false });
+  const proposables = await cloudRestoreSuggestions(jeton);
+  if (proposables.length > 0) return { compte, jeton, proposables, profils: 0 };
+  const { profils } = await backupToDrive(jeton);
+  return { compte, jeton, proposables, profils };
 }
 
 // État de la sauvegarde cloud, tel que l'écran le dit à l'utilisateur : une phrase claire et,

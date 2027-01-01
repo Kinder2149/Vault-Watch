@@ -40,6 +40,40 @@ async function tmdbGet(path, params = {}, language) {
   return response.json();
 }
 
+// --- Titres lisibles (catalogue en français) ---
+//
+// Sans titre français, TMDB rend le titre d'origine : en chinois, japonais ou coréen, il est illisible.
+// On prend alors le titre anglais. Sans aucun des deux, le catalogue ne propose pas le titre ; seule la
+// recherche par titre le garde (et les listes, qui vivent dans le suivi).
+const ILLISIBLE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
+
+export function titreLisible(titre) {
+  return getCatalogLanguage() !== 'fr' || !ILLISIBLE.test(titre || '');
+}
+
+const titreBrut = (item) => item.title || item.name || '';
+
+// Une liste TMDB dont les titres illisibles sont remplacés par l'anglais. La même page est redemandée
+// une seule fois en anglais, et seulement s'il y en a : un appel pour toute la liste, pas un par titre.
+async function listeTmdb(path, params = {}, champ = 'results') {
+  const data = await tmdbGet(path, params);
+  const illisibles = (data[champ] || []).filter((i) => !titreLisible(titreBrut(i)));
+  if (illisibles.length === 0) return data;
+
+  const cle = (i) => `${i.media_type || ''}-${i.id}`;
+  const anglais = await tmdbGet(path, params, TMDB_LANG.en).catch(() => null);
+  const parCle = new Map((anglais?.[champ] || []).map((i) => [cle(i), titreBrut(i)]));
+  for (const item of illisibles) {
+    const titre = parCle.get(cle(item));
+    if (!titre || ILLISIBLE.test(titre)) continue;
+    if (item.title) item.title = titre;
+    else item.name = titre;
+  }
+  return data;
+}
+
+const proposable = (carte) => titreLisible(carte.title);
+
 // --- Mémoire de séance ---
 //
 // Une même page redemande sans cesse la structure d'une série et les épisodes
@@ -117,7 +151,7 @@ function topByPopularity(entries) {
 // TMDB rend 20 résultats par page (personnes comprises) : une page ne suffit pas pour
 // « marvel » (29 pages). `totalPages` permet à l'écran de proposer « Voir plus ».
 export async function searchMultiPage(query, page = 1) {
-  const data = await tmdbGet('/search/multi', { query, include_adult: 'false', page });
+  const data = await listeTmdb('/search/multi', { query, include_adult: 'false', page });
   return {
     items: (data.results || []).filter(isFilmOrSerie).map((item) => toCardItem(item)),
     totalPages: data.total_pages || 1,
@@ -133,11 +167,12 @@ export async function searchMulti(query) {
 // plutôt que de trier une liste mixte qui n'en garderait que la moitié.
 // Paginé : TMDB rend 20 titres par page.
 export async function getTrending({ mediaType = 'all', page = 1 } = {}) {
-  const data = await tmdbGet(`/trending/${mediaType}/week`, { page });
+  const data = await listeTmdb(`/trending/${mediaType}/week`, { page });
   return (data.results || [])
     .map((item) => ({ ...item, media_type: item.media_type || mediaType }))
     .filter(isFilmOrSerie)
-    .map((item) => toCardItem(item));
+    .map((item) => toCardItem(item))
+    .filter(proposable);
 }
 
 // Recherche par acteur : on résout la personne la plus notable, puis on
@@ -158,11 +193,12 @@ export async function getActorFilmography(id) {
 }
 
 async function filmographie(person) {
-  const credits = await tmdbGet(`/person/${person.id}/combined_credits`);
+  const credits = await listeTmdb(`/person/${person.id}/combined_credits`, {}, 'cast');
   const seen = new Set();
   const results = topByPopularity(
     (credits.cast || [])
       .filter(isFilmOrSerie)
+      .filter((c) => titreLisible(titreBrut(c)))
       // On écarte les apparitions « dans son propre rôle » (talk-shows, etc.)
       // et les émissions Talk (10767) / News (10763) / Télé-réalité (10764).
       .filter((c) => !/^(self|himself|herself)\b/i.test(c.character || ''))
@@ -425,7 +461,7 @@ export async function discoverByMood({ mood, movie = true, tv = true, page = 1, 
       params.watch_region = getCatalogRegion();
     }
     calls.push(
-      tmdbGet(`/discover/${mediaType}`, {
+      listeTmdb(`/discover/${mediaType}`, {
         ...params,
         ...(mediaType === 'movie' ? { include_adult: 'false' } : {}),
         page,
@@ -436,7 +472,8 @@ export async function discoverByMood({ mood, movie = true, tv = true, page = 1, 
   const entries = [];
   for (const [mediaType, data] of parts) {
     for (const c of data.results || []) {
-      entries.push({ item: toCardItem(c, mediaType), popularity: c.popularity || 0 });
+      const item = toCardItem(c, mediaType);
+      if (proposable(item)) entries.push({ item, popularity: c.popularity || 0 });
     }
   }
   // Films et séries viennent de deux appels : on les réunit dans l'ordre du
@@ -483,7 +520,7 @@ export async function discoverByKeyword({ keyword, movie = true, tv = true, page
       params.watch_region = getCatalogRegion();
     }
     calls.push(
-      tmdbGet(`/discover/${mediaType}`, {
+      listeTmdb(`/discover/${mediaType}`, {
         ...params,
         ...(mediaType === 'movie' ? { include_adult: 'false' } : {}),
         page,
@@ -494,7 +531,8 @@ export async function discoverByKeyword({ keyword, movie = true, tv = true, page
   const entries = [];
   for (const [mediaType, data] of parts) {
     for (const c of data.results || []) {
-      entries.push({ item: toCardItem(c, mediaType), popularity: c.popularity || 0 });
+      const item = toCardItem(c, mediaType);
+      if (proposable(item)) entries.push({ item, popularity: c.popularity || 0 });
     }
   }
   return fusionner(entries);
@@ -550,7 +588,7 @@ export async function getRubrique({ rubrique = 'tendances', mediaType = 'all', p
   const parts = await Promise.all(
     types.map((t) => {
       const champ = t === 'movie' ? 'primary_release_date' : 'first_air_date';
-      return tmdbGet(`/discover/${t}`, {
+      return listeTmdb(`/discover/${t}`, {
         sort_by: 'popularity.desc',
         ...(fenetre ? { [`${champ}.gte`]: fenetre.from, [`${champ}.lte`]: fenetre.to } : {}),
         ...(plateformes.length > 0
@@ -565,7 +603,8 @@ export async function getRubrique({ rubrique = 'tendances', mediaType = 'all', p
   const entries = [];
   for (const [t, data] of parts) {
     for (const c of data.results || []) {
-      entries.push({ item: toCardItem(c, t), popularity: c.popularity || 0 });
+      const item = toCardItem(c, t);
+      if (proposable(item)) entries.push({ item, popularity: c.popularity || 0 });
     }
   }
   return fusionner(entries, 'popularite', 40);
@@ -608,12 +647,11 @@ export async function garderSurMesPlateformes(items, noms) {
 // Garde la popularité (`_pop`) : les suggestions s'en servent pour départager
 // deux titres recommandés le même nombre de fois.
 export async function getRecommendations(mediaType, id) {
-  const data = await tmdbGet(`/${mediaType}/${id}/recommendations`);
+  const data = await listeTmdb(`/${mediaType}/${id}/recommendations`);
   // /movie/... renvoie des films, /tv/... des séries : media_type peut manquer.
-  return (data.results || []).map((c) => ({
-    ...toCardItem(c, c.media_type || mediaType),
-    _pop: c.popularity || 0,
-  }));
+  return (data.results || [])
+    .map((c) => ({ ...toCardItem(c, c.media_type || mediaType), _pop: c.popularity || 0 }))
+    .filter(proposable);
 }
 
 // Structure d'une série : ses saisons, et le dernier épisode *réellement
@@ -677,14 +715,16 @@ export async function getDetails(mediaType, id) {
   // Repli : TMDB renvoie un synopsis vide quand la fiche n'est pas traduite.
   // Plutôt qu'un blanc, on va chercher celui de l'autre langue.
   let overview = data.overview || '';
-  if (!overview) {
+  let titre = data.title || data.name;
+  if (!overview || !titreLisible(titre)) {
     const fallback =
       getCatalogLanguage() === 'fr' ? TMDB_LANG.en : TMDB_LANG.fr;
     try {
       const alt = await tmdbGet(path, {}, fallback);
-      overview = alt.overview || '';
+      overview = overview || alt.overview || '';
+      if (!titreLisible(titre) && titreLisible(titreBrut(alt))) titre = titreBrut(alt) || titre;
     } catch {
-      /* réseau indisponible : on laisse le synopsis vide */
+      /* réseau indisponible : on garde ce qu'on a */
     }
   }
 
@@ -708,7 +748,6 @@ export async function getDetails(mediaType, id) {
     null;
   // Sans vidéo chez TMDB, on renvoie vers la recherche YouTube : le bouton est
   // toujours là, `recherche` dit juste qu'il ne mène pas à une vidéo précise.
-  const titre = isMovie ? data.title : data.name;
   const trailer = pick
     ? { name: pick.name, url: `https://www.youtube.com/watch?v=${pick.key}`, recherche: false }
     : {
@@ -734,7 +773,7 @@ export async function getDetails(mediaType, id) {
   };
 
   return {
-    title: isMovie ? data.title : data.name,
+    title: titre,
     year: date ? date.slice(0, 4) : null,
     // Pour un film, la date de sortie **de la région** (celle des cartes et du suivi) : un film sorti
     // dans le monde en juillet mais en salle chez nous demain n'est pas « sorti » ici.
@@ -772,9 +811,10 @@ export async function getDetails(mediaType, id) {
 // l'histoire n'existe pas chez TMDB : on ne le promet pas. Un film sans date
 // (annoncé, pas encore daté) passe en fin de liste.
 export async function getCollection(id) {
-  const data = await tmdbGet(`/collection/${id}`);
+  const data = await listeTmdb(`/collection/${id}`, {}, 'parts');
   return (data.parts || [])
     .map((p) => toCardItem(p, 'movie'))
+    .filter(proposable)
     .sort((a, b) => {
       if (!a.releaseDate) return 1;
       if (!b.releaseDate) return -1;
@@ -938,6 +978,11 @@ export async function getCardInfo(mediaType, id, language, region) {
   };
   const data = await tmdbGet(`/${mediaType}/${id}`, params, language);
   const carte = toCardItem(data, mediaType);
+  if ((language || TMDB_LANG.fr) === TMDB_LANG.fr && ILLISIBLE.test(carte.title || '')) {
+    const alt = await tmdbGet(`/${mediaType}/${id}`, {}, TMDB_LANG.en).catch(() => null);
+    const titre = alt && titreBrut(alt);
+    if (titre && !ILLISIBLE.test(titre)) carte.title = titre;
+  }
 
   if (mediaType === 'movie' && region) {
     const locale = dateDeSortieRegionale(data.release_dates, region);

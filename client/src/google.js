@@ -172,20 +172,31 @@ function readableError(error) {
   return error?.message || 'La connexion à Google a échoué.';
 }
 
-// Connexion demandée par l'utilisateur. Renvoie le compte, ou null s'il a
-// annulé (le seul cas où on ne dit rien).
+// Connexion (ou reconnexion) demandée par l'utilisateur : **toujours** l'écran Google. L'ancien
+// jeton est jeté d'abord — après un refus de Drive, le rejouer ne reconnecterait rien.
+//
+// Tout échec est dit, annulation comprise : Google présente aussi ses refus de configuration
+// comme des annulations, et un bouton qui ne répond rien est indiagnosticable.
 export async function connect() {
   await ensureInitialized();
   const { GoogleSignIn } = await plugin();
+  token = null;
+  let result;
   try {
-    const result = await GoogleSignIn.signIn();
-    keepToken(result);
-    return rememberAccount(result);
+    result = await GoogleSignIn.signIn();
   } catch (error) {
     const message = readableError(error);
-    if (!message) return null;
-    throw new Error(message);
+    if (message) throw new Error(message);
+    const detail = error?.message ? ` Détail donné par Google : ${error.message}` : '';
+    throw new Error(`La connexion à Google n'a pas abouti.${detail}`);
   }
+  keepToken(result);
+  const compte = rememberAccount(result);
+  if (!token) {
+    throw new Error("Google n'a pas accordé l'accès à Drive : l'autorisation n'a pas été délivrée.");
+  }
+  dernierMode = 'ecran';
+  return compte;
 }
 
 export async function disconnect() {
