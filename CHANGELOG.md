@@ -4,6 +4,9 @@
 > `PLAN_ANDROID.md` et `PROJET_CONTEXTE.md`. Écrit le 2026-09-19 à partir de ces fichiers et de
 > l'historique de versions.
 
+## 2027-01-01 — Réparations, VA3 : contenus de Découverte et Suggestion échangés
+- [FIX] Dans « Ce soir », « Découverte » montre les tendances et nouveautés (TMDB) et « Suggestion » les recommandations calculées d'après ton suivi. À essayer sur téléphone.
+
 ## 2027-01-01 — Réparations, VA2 : titres lisibles
 - [FIX] Catalogue en français : titre français, sinon anglais ; en chinois, japonais ou coréen seulement, le titre n'est plus proposé (la recherche par titre et les listes le gardent). À essayer sur téléphone.
 
