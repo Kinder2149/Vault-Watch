@@ -13,11 +13,11 @@
 
 ```
 STATUT DU PROJET : En production
-MISSION : aucune (« Essai sur téléphone » close le 2027-01-01 ; suivante : « Réparations », après Moneta « Sauvegarde protégée »)
+MISSION : Réparations (VA) — En implémentation
 REPRISE
-  Fait : sauvegarde cloud et fusion des conflits validées par Kinder le 2027-01-01 ; plan « Réparations » (D1 à D5) et « Ce soir » (E1 à E5) validés, état « Plan prêt »
-  Reste : « Réparations » puis « Ce soir » ; « Dernière tentative » et notifications de sortie rejoignent le test final de « Réparations »
-  Prochaine action : chantier « Réparations », plan en section 5 de PROJETS/Methode/RETOURS_KINDER_2027-01-01.md
+  Fait : mission inscrite en section 9 (D1 à D5)
+  Reste : VA1 à VA5, puis « Ce soir » (E1 à E5) ; « Dernière tentative » et notifications de sortie au test final de « Réparations »
+  Prochaine action : VA1 Reconnexion Google
   Branche : chantier/reparations (partie de main)
   Date : 2027-01-01
 SERVICES : section 2
@@ -349,6 +349,23 @@ Maximum 5 fichiers .md (hors graphify-out/ et dossier d'archive).
 > Missions à venir, numérotées dans l'ordre où elles passeront.
 
 1. « Réparations » puis « Ce soir » : plan et critères validés le 2027-01-01 (section 5 de `PROJETS/Methode/RETOURS_KINDER_2027-01-01.md`).
+
+   **Mission VA « Réparations »** (en cours, branche `chantier/reparations`, « Plan prêt » le 2027-01-01)
+
+   | # | Étape | Niveau | Critère |
+   |---|---|---|---|
+   | VA1 | Reconnexion Google | S | D1 |
+   | VA2 | Titres en chinois et en japonais | S | D2 |
+   | VA3 | Contenus de Découverte et Suggestion échangés | H | D3 |
+   | VA4 | Épisodes précédents et synopsis (design touché) | S | D4, D5 |
+   | VA5 | Clôture : vérification finale, version de test | S | D1 à D5 |
+
+   - **D1** Après une déconnexion, « Reconnecter » ouvre l'écran Google ; une fois le compte choisi, le bandeau disparaît et la sauvegarde part. En cas d'échec, la raison s'affiche.
+   - **D2** Catalogue en français : plus aucun titre en caractères chinois, japonais ou coréens. Titre français, sinon anglais ; sans aucun des deux, le titre n'est pas proposé. Les listes de Kinder et la recherche n'en perdent aucun.
+   - **D3** Dans « Ce soir », Découverte montre tendances et nouveautés, Suggestion montre ce qui est calculé d'après le suivi.
+   - **D4** Cocher l'épisode 4 propose de valider tous les épisodes précédents non cochés, saisons précédentes comprises (épisodes spéciaux exclus), en un geste ; refuser ne coche que le 4.
+   - **D5** Le synopsis est juste en dessous des saisons et épisodes.
+   - **Au test final de Kinder, en plus** : « Dernière tentative » (Réglages > Sauvegarde) et notifications de sortie.
 2. Retours d'essai du 2026-10-25 : 18 points notés, liste et ordre dans `PLAN_V2.md`.
 3. Relais Cloudflare pour la clé TMDB (décidé le 2026-09-26, pas construit).
 
