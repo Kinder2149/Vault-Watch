@@ -213,6 +213,11 @@ export async function getSuggestions() {
   return store.getSuggestions(requireProfile());
 }
 
+// Fil sans fin de « Ce soir > Découverte » (voir store.js).
+export function creerFilDecouverte(options) {
+  return store.creerFilDecouverte(requireProfile(), options);
+}
+
 // --- Suivi ---
 
 export async function getSuivi() {

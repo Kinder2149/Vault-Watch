@@ -16,8 +16,8 @@ import { ideeDuSoir, depuisLibelle, aujourdhui } from '../idee.js';
 // Page « Quoi regarder ce soir ? », en deux sous-onglets :
 //   - « En attente »  : ce qui est déjà dans le suivi et reste à regarder
 //                       (séries en cours, pas encore sorti, à voir) ;
-//   - « Découverte »  : Tendances, Nouveautés, À venir (catalogue TMDB) ;
-//   - « Suggestion »  : les recommandations calculées d'après ce qu'on a vu.
+//   - « Découverte »  : un fil sans fin de titres absents des listes, choisis d'après les goûts ;
+//   - « Suggestion »  : les titres « à voir » mêlés aux recommandations calculées d'après ce qu'on a vu.
 // Les trois sous-onglets restent montés en permanence : chacun garde ainsi son
 // propre état de scroll, qu'on restaure au changement de sous-onglet.
 // Ils ne s'empilent pas dans la navigation : le retour d'Android remonte
@@ -328,6 +328,7 @@ export default function Tonight({
         role="tabpanel"
       >
         <Rubriques
+          personnalisee
           suivi={suivi}
           dejaChezMoi={dejaChezMoi}
           cardProps={cardProps}

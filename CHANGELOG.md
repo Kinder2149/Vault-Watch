@@ -4,6 +4,9 @@
 > `PLAN_ANDROID.md` et `PROJET_CONTEXTE.md`. Écrit le 2026-09-19 à partir de ces fichiers et de
 > l'historique de versions.
 
+## 2027-01-01 — « Ce soir », VB2 : Découverte et Suggestion personnalisées
+- [FEAT] « Découverte » : fil sans fin de titres absents des listes, choisis d'après le suivi et les notes (les rubriques Tendances / Nouveautés / À venir quittent cet écran) ; « Suggestion » mêle les titres « à voir » et des nouveautés. 541 tests verts. À essayer sur téléphone.
+
 ## 2027-01-01 — « Ce soir », VB1 : les affiches d'abord
 - [FEAT] En-têtes resserrés et filtres secondaires derrière « Filtres » (Recherche, Mes listes) ; « En attente » devient une galerie pleine page (Tout / Films / Séries, En cours / À voir), « Idée du soir » derrière un bouton. 534 tests verts. À essayer sur téléphone.
 

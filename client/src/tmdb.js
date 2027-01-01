@@ -647,11 +647,35 @@ export async function garderSurMesPlateformes(items, noms) {
 // Garde la popularité (`_pop`) : les suggestions s'en servent pour départager
 // deux titres recommandés le même nombre de fois.
 export async function getRecommendations(mediaType, id) {
-  const data = await listeTmdb(`/${mediaType}/${id}/recommendations`);
-  // /movie/... renvoie des films, /tv/... des séries : media_type peut manquer.
-  return (data.results || [])
-    .map((c) => ({ ...toCardItem(c, c.media_type || mediaType), _pop: c.popularity || 0 }))
-    .filter(proposable);
+  return (await getPageRecommandations(mediaType, id)).items;
+}
+
+function enPage(data, mediaType) {
+  return {
+    // /movie/... renvoie des films, /tv/... des séries : media_type peut manquer.
+    items: (data.results || [])
+      .map((c) => ({ ...toCardItem(c, c.media_type || mediaType), _pop: c.popularity || 0 }))
+      .filter(proposable),
+    totalPages: data.total_pages || 1,
+  };
+}
+
+// Une page de recommandations, avec le nombre de pages (fil « Découverte »).
+export async function getPageRecommandations(mediaType, id, page = 1) {
+  return enPage(await listeTmdb(`/${mediaType}/${id}/recommendations`, page > 1 ? { page } : {}), mediaType);
+}
+
+// Une page du catalogue pour un genre (ou les plus populaires sans genre) : la suite du fil « Découverte »
+// quand les recommandations sont épuisées. TMDB ne sert pas au-delà de la page 500.
+export async function getPageDecouverte(mediaType, genre, page = 1) {
+  const deGenre = genre ? parametresDeGenre(genre, mediaType) : { sort_by: 'popularity.desc' };
+  if (!deGenre) return { items: [], totalPages: 0 }; // genre inconnu de ce côté
+  const params = { ...deGenre, page };
+  if (mediaType === 'movie') params.include_adult = 'false';
+  // Talk-shows, journaux et télé-réalité inondent le catalogue télé.
+  else params.without_genres = [params.without_genres, '10767|10763|10764'].filter(Boolean).join('|');
+  const data = enPage(await listeTmdb(`/discover/${mediaType}`, params), mediaType);
+  return { items: data.items, totalPages: Math.min(data.totalPages, 500) };
 }
 
 // Structure d'une série : ses saisons, et le dernier épisode *réellement

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import MovieCard from './MovieCard.jsx';
 import Icon from './Icon.jsx';
 import Vide from './Vide.jsx';
@@ -9,10 +9,32 @@ import { appliquerFiltresDecouverte } from '../filtres.js';
 import { useEnLigne } from '../reseau.js';
 import { garderSurMesPlateformes } from '../api.js';
 import { usePlateformes } from '../usePlateformes.js';
+import { estRegardable } from '../status.js';
+import { useFilmsEnSalle } from './PastilleCarte.jsx';
 
-// Section « Parce que tu as aimé… » : recommandations TMDB agrégées depuis
-// les titres marqués vus / en cours du profil. Affichée à l'intérieur de
-// « Ce soir » (embedded), plus d'onglet dédié.
+// Mélange en alternant : un titre « à voir » des listes, une nouveauté, et ainsi de suite ; quand un côté est
+// épuisé, l'autre continue. `rang` donne l'ordre au sein de chaque côté. Un titre vu, abandonné ou en cours
+// n'est jamais rendu, même s'il a changé de statut depuis le calcul des recommandations.
+export function melanger(items, recommandations, { enSalle, rang = () => 0, max = 30 } = {}) {
+  const cle = (i) => `${i.mediaType}-${i.id}`;
+  const suivis = new Map(items.map((i) => [cle(i), i]));
+  const parRang = (a, b) => rang(cle(a)) - rang(cle(b));
+  const aVoir = items
+    .filter((i) => i.status === 'a_voir' && estRegardable(i, enSalle))
+    .sort(parRang)
+    .slice(0, max)
+    .map((i) => ({ ...i, genreKeys: (i.genres || '').split(',').filter(Boolean) }));
+  const neuf = recommandations.filter((r) => !suivis.has(cle(r)));
+  const melange = [];
+  for (let i = 0; i < Math.max(aVoir.length, neuf.length); i++) {
+    if (aVoir[i]) melange.push(aVoir[i]);
+    if (neuf[i]) melange.push(neuf[i]);
+  }
+  return melange;
+}
+
+// « Ce soir > Suggestion » : les titres « à voir » des listes mêlés aux recommandations TMDB agrégées depuis
+// les titres vus / en cours du profil.
 export default function Suggestions({
   items,
   suggestions,
@@ -28,8 +50,18 @@ export default function Suggestions({
 
   // Films et séries mélangés dans une seule grille : le tirage les alterne déjà.
   // Les filtres s'appliquent à l'affichage, sur ce qui est déjà calculé : aucun nouvel appel.
+  // `signature` : le relevé des plateformes ne repart que si la liste des titres change.
   const enLigne = useEnLigne();
-  const tout = suggestions;
+  const enSalle = useFilmsEnSalle();
+  // Un tirage par calcul de suggestions : « Actualiser » rebat aussi les titres « à voir ».
+  const rang = useMemo(() => {
+    const tirage = new Map();
+    return (cle) => tirage.get(cle) ?? tirage.set(cle, Math.random()).get(cle);
+  }, [suggestions]);
+  const melange = melanger(items, suggestions, { enSalle, rang });
+  const signature = melange.map((r) => `${r.mediaType}-${r.id}`).join();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const tout = useMemo(() => melange, [signature]);
 
   // « Sur mes plateformes » : TMDB ne filtre pas ces suggestions, on relève les offres de chaque titre
   // (quelques dizaines, mémorisées). `gardes` : les clés retenues, `null` tant que le relevé est en cours.
@@ -49,19 +81,19 @@ export default function Suggestions({
   const enReleve = surPlateformes && tout.length > 0 && gardes === null;
 
   const deLaSelection = surPlateformes && gardes ? tout.filter((r) => gardes.has(`${r.mediaType}-${r.id}`)) : tout;
-  suggestions = filtres ? appliquerFiltresDecouverte(deLaSelection, filtres) : deLaSelection;
+  const affiches = filtres ? appliquerFiltresDecouverte(deLaSelection, filtres) : deLaSelection;
   const body = suggestionsLoading || enReleve ? (
     <GrilleFantome />
   ) : tout.length === 0 && !enLigne ? (
     <HorsLigne onRetry={onRefreshSuggestions} />
-  ) : tout.length > 0 && suggestions.length === 0 ? (
+  ) : tout.length > 0 && affiches.length === 0 ? (
     <Vide
       icone="star"
       titre="Aucun titre ne correspond"
       texte="Tes filtres écartent toutes les suggestions du moment."
       action={{ label: 'Réinitialiser', onClick: () => onFiltres(barre.vides) }}
     />
-  ) : suggestions.length === 0 ? (
+  ) : affiches.length === 0 ? (
     <Vide
       icone="star"
       titre="Pas encore de suggestion"
@@ -69,7 +101,7 @@ export default function Suggestions({
     />
   ) : (
     <div className="grid">
-      {suggestions.map((item, i) => {
+      {affiches.map((item, i) => {
         const key = `${item.mediaType}-${item.id}`;
         const followed = byKey.get(key);
         return (
@@ -104,15 +136,15 @@ export default function Suggestions({
     <section className={embedded ? 'tonight__section' : 'tonight'}>
       <header className="sec__head">
         <div className="sec__txt">
-          <h3 className="sec__title">Parce que tu as aimé…</h3>
-          <p className="sec__sub">Choisis d'après ce que tu as vu et noté</p>
+          <h3 className="sec__title">Pour ce soir</h3>
+          <p className="sec__sub">Tes titres à voir, et du neuf d'après ce que tu as vu</p>
         </div>
         {actualiser(false)}
       </header>
       {filtres && <BarreFiltres filtres={filtres} onChange={onFiltres} {...barre} />}
       {body}
       {/* Même bouton en pied de liste : on n'a pas à remonter pour relancer. */}
-      {!suggestionsLoading && !enReleve && suggestions.length > 0 && (
+      {!suggestionsLoading && !enReleve && affiches.length > 0 && (
         <div className="suggestions__foot">{actualiser(true)}</div>
       )}
     </section>
