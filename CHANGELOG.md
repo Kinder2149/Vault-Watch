@@ -4,6 +4,9 @@
 > `PLAN_ANDROID.md` et `PROJET_CONTEXTE.md`. Écrit le 2026-09-19 à partir de ces fichiers et de
 > l'historique de versions.
 
+## 2027-01-01 — APK de test 2.7 à côté de l'application
+- [CHORE] `apk-test/vault-watch-test-2.7.apk` : « Vault Watch Test » (identifiant en .test, signature de test), fabriqué sans modification enregistrée ; connexion Google et Drive inopérants dans cet APK. Non installé.
+
 ## 2027-01-01 — « Ce soir », retouche après vérification
 - [FIX] « Découverte » ne se bloque plus quand un titre suivi a disparu de TMDB ; liste personnelle ouverte resserrée (affiches dans la moitié haute) ; séries en cours alignées sur les autres affiches (« Série · année »). 543 tests verts ; 2.7 (code 11) refabriquée, non envoyée.
 
