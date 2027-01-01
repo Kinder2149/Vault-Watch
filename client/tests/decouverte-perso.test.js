@@ -103,6 +103,34 @@ describe('Découverte personnalisée (E3)', () => {
     catalogue();
     expect((await fil.suivant()).items.length).toBeGreaterThan(0);
   });
+
+  const populaires = () =>
+    tmdb.getPageDecouverte.mockImplementation(async (type, _genre, page) => ({
+      items: [{ id: 9000 + page, mediaType: type, title: 'x' }],
+      totalPages: 40,
+    }));
+  const erreur = (status) => Object.assign(new Error(`Erreur TMDB (${status})`), { status });
+
+  it('des titres supprimés de TMDB (404) sont écartés et le catalogue est atteint dès le premier lot', async () => {
+    for (const id of [2, 3, 4]) await suivre(film(id), 'vu');
+    tmdb.getPageRecommandations.mockRejectedValue(erreur(404));
+    populaires();
+    const fil = store.creerFilDecouverte(profil.id);
+    const lot = await fil.suivant();
+    expect(lot.echec).toBe(false);
+    expect(lot.items.length).toBeGreaterThan(0);
+    await fil.suivant();
+    expect(tmdb.getPageRecommandations.mock.calls).toHaveLength(3);
+  });
+
+  it('des sources en panne durable ne barrent pas la route au catalogue', async () => {
+    for (const id of [2, 3, 4]) await suivre(film(id), 'vu');
+    tmdb.getPageRecommandations.mockRejectedValue(erreur(500));
+    populaires();
+    const fil = store.creerFilDecouverte(profil.id);
+    await fil.suivant();
+    expect((await fil.suivant()).items.length).toBeGreaterThan(0);
+  });
 });
 
 describe('Suggestion : mélange (E4)', () => {

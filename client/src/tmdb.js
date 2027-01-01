@@ -35,7 +35,9 @@ async function tmdbGet(path, params = {}, language) {
 
   const response = await fetch(url);
   if (!response.ok) {
-    throw new Error(`Erreur TMDB (${response.status})`);
+    const erreur = new Error(`Erreur TMDB (${response.status})`);
+    erreur.status = response.status;
+    throw erreur;
   }
   return response.json();
 }

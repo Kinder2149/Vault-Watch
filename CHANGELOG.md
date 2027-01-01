@@ -4,6 +4,9 @@
 > `PLAN_ANDROID.md` et `PROJET_CONTEXTE.md`. Écrit le 2026-09-19 à partir de ces fichiers et de
 > l'historique de versions.
 
+## 2027-01-01 — « Ce soir », retouche après vérification
+- [FIX] « Découverte » ne se bloque plus quand un titre suivi a disparu de TMDB ; liste personnelle ouverte resserrée (affiches dans la moitié haute) ; séries en cours alignées sur les autres affiches (« Série · année »). 543 tests verts ; 2.7 (code 11) refabriquée, non envoyée.
+
 ## 2027-01-01 — « Ce soir », VB3 : boutons contrôlés et version de test 2.7
 - [CHORE] Relevé des boutons des quatre onglets (aucun défaut évident) ; 541 tests et 20 tests de règles verts ; numéro monté en 2.7 (versionCode 11), paquet signé `apk-test/vault-watch-2.7.aab` (remplace la 2.6), non envoyé.
 

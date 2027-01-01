@@ -192,7 +192,10 @@ export default function Tonight({
             <Icon name="play" size={16} />
           </span>
         </span>
-        <span className="resume__title">{s.title}</span>
+        <span className="card__title">{s.title}</span>
+        <span className="card__meta resume__meta">
+          Série{s.year && ` · ${s.year}`}
+        </span>
         {prochain ? (
           <span className="resume__next">{prochain.titre}</span>
         ) : p ? (

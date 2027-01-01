@@ -1167,6 +1167,9 @@ const LOT_VISE = 18;
 const APPELS_PAR_LOT = 9;
 const DE_FRONT = 3;
 
+// Refus qui ne changera pas (titre retiré de TMDB…) ; tout le reste (réseau, panne, quota) se retente.
+const ECHECS_DEFINITIFS = new Set([400, 404, 410, 422]);
+
 // Ce que pèse un titre du suivi dans les goûts : 0 = on ne s'en inspire pas (abandonné ou mal noté).
 function poidsDeGout(t) {
   if (t.status === 'abandonne') return 0;
@@ -1213,7 +1216,14 @@ export function creerFilDecouverte(profileId, { media = 'all', genre = null } = 
       const source = file.length > 0 ? file : suite;
       const lot = source.splice(0, DE_FRONT);
       appels += lot.length;
-      const pages = await Promise.all(lot.map((s) => s.lire(s.page).catch(() => null)));
+      const pages = await Promise.all(
+        lot.map((s) =>
+          s.lire(s.page).catch((e) =>
+            // Réponse vide et sans suite : la source est écartée pour de bon.
+            ECHECS_DEFINITIFS.has(e?.status) ? { items: [], totalPages: 0 } : null
+          )
+        )
+      );
       const rates = [];
       pages.forEach((data, i) => {
         if (!data) return rates.push(lot[i]);
@@ -1234,9 +1244,10 @@ export function creerFilDecouverte(profileId, { media = 'all', genre = null } = 
           items.push(titre);
         }
       }
-      // Une source en échec garde sa place pour le lot suivant ; on n'insiste pas tout de suite.
+      // Un échec passager ne perd pas la source : elle reprend son tour à la fin du catalogue, sans
+      // barrer la route aux autres. On n'insiste pas tout de suite.
       if (rates.length > 0) {
-        source.unshift(...rates);
+        suite.push(...rates);
         break;
       }
     }

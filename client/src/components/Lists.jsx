@@ -372,12 +372,31 @@ export default function Lists({
           )}
 
           {selectedListe && !cherche && (
-            <section className="panel panel--liste">
+            <section className="panel panel--liste panel--ouverte">
+              {/* Nom et actions sur la même ligne : les affiches doivent commencer dans la moitié haute. */}
               <div className="panel__entete">
-                <h3 className="panel__title">{selectedListe.name}</h3>
-                <p className="panel__note">
-                  {filteredItems.length} titre{filteredItems.length > 1 ? 's' : ''}
-                </p>
+                <div className="panel__nom">
+                  <h3 className="panel__title">{selectedListe.name}</h3>
+                  <p className="panel__note">
+                    {filteredItems.length} titre{filteredItems.length > 1 ? 's' : ''}
+                  </p>
+                </div>
+                <div className="liste-actions">
+                  <button className="btn btn--ghost" onClick={() => setAjoutOuvert(true)}>
+                    <Icon name="plus" size={14} />
+                    Ajouter
+                  </button>
+                  <button
+                    className="btn btn--danger-ghost"
+                    onClick={() => {
+                      if (window.confirm(`Supprimer la liste « ${selectedListe.name} » ?`)) {
+                        onDeleteListe(selectedListe.id);
+                      }
+                    }}
+                  >
+                    Supprimer
+                  </button>
+                </div>
               </div>
               {partageActif && (
                 <label className="ligne-switch">
@@ -391,22 +410,6 @@ export default function Lists({
                   />
                 </label>
               )}
-              <div className="liste-actions">
-                <button className="btn btn--ghost" onClick={() => setAjoutOuvert(true)}>
-                  <Icon name="plus" size={14} />
-                  Ajouter
-                </button>
-                <button
-                  className="btn btn--danger-ghost"
-                  onClick={() => {
-                    if (window.confirm(`Supprimer la liste « ${selectedListe.name} » ?`)) {
-                      onDeleteListe(selectedListe.id);
-                    }
-                  }}
-                >
-                  Supprimer
-                </button>
-              </div>
             </section>
           )}
           {cherche && (
