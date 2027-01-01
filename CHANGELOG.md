@@ -4,6 +4,9 @@
 > `PLAN_ANDROID.md` et `PROJET_CONTEXTE.md`. Écrit le 2026-09-19 à partir de ces fichiers et de
 > l'historique de versions.
 
+## 2027-01-01 — « Ce soir », VB3 : boutons contrôlés et version de test 2.7
+- [CHORE] Relevé des boutons des quatre onglets (aucun défaut évident) ; 541 tests et 20 tests de règles verts ; numéro monté en 2.7 (versionCode 11), paquet signé `apk-test/vault-watch-2.7.aab` (remplace la 2.6), non envoyé.
+
 ## 2027-01-01 — « Ce soir », VB2 : Découverte et Suggestion personnalisées
 - [FEAT] « Découverte » : fil sans fin de titres absents des listes, choisis d'après le suivi et les notes (les rubriques Tendances / Nouveautés / À venir quittent cet écran) ; « Suggestion » mêle les titres « à voir » et des nouveautés. 541 tests verts. À essayer sur téléphone.
 
