@@ -13,12 +13,13 @@
 
 ```
 STATUT DU PROJET : En production
-MISSION : Réparations (VA) — En chantier
+MISSION : Réparations (VA) — En attente de ton test
+MISSION : Ce soir (VB) — En chantier
 REPRISE
-  Fait : VA1 à VA5, vérification finale (D2 à D5 réussis, D1 à voir sur téléphone), retouche cdb66d9, 529 tests verts ; paquet 2.6 (code 10) dans apk-test, non envoyé
-  Reste : accord de fusion, dépôt de la 2.6 en « Tests internes » par Kinder, son test et sa validation, graphify, section 8 et résumé au CHANGELOG ; puis « Ce soir » sur chantier/ce-soir
-  Prochaine action : demander à Kinder son accord écrit pour fusionner chantier/reparations
-  Branche : chantier/reparations (dépôt Vault-Watch, partie de main ; graphify-out modifié, laissé de côté)
+  Fait : « Réparations » fusionnée dans main (accord écrit de Kinder, 2027-01-01) ; 529 tests verts ; paquet 2.6 (code 10) dans apk-test, non envoyé
+  Reste : VB1 à VB3 ; test de Kinder sur « Réparations » (apk-test/TEST_TELEPHONE_2.6.txt) et sa validation ; graphify à mettre à jour avant clôture
+  Prochaine action : VB1 En-têtes resserrés et galerie « En attente » (E1, E2)
+  Branche : chantier/ce-soir (partie de main ; graphify-out modifié, laissé de côté)
   Date : 2027-01-01
 SERVICES : section 2
 IDÉES PARQUÉES :
@@ -350,7 +351,7 @@ Maximum 5 fichiers .md (hors graphify-out/ et dossier d'archive).
 
 1. « Réparations » puis « Ce soir » : plan et critères validés le 2027-01-01 (section 5 de `PROJETS/Methode/RETOURS_KINDER_2027-01-01.md`).
 
-   **Mission VA « Réparations »** (en cours, branche `chantier/reparations`, « Plan prêt » le 2027-01-01)
+   **Mission VA « Réparations »** (fusionnée le 2027-01-01, en attente du test de Kinder)
 
    | # | Étape | Niveau | Critère |
    |---|---|---|---|
@@ -366,6 +367,20 @@ Maximum 5 fichiers .md (hors graphify-out/ et dossier d'archive).
    - **D4** Cocher l'épisode 4 propose de valider tous les épisodes précédents non cochés, saisons précédentes comprises (épisodes spéciaux exclus), en un geste ; refuser ne coche que le 4.
    - **D5** Le synopsis est juste en dessous des saisons et épisodes.
    - **Au test final de Kinder, en plus** : « Dernière tentative » (Réglages > Sauvegarde) et notifications de sortie.
+
+   **Mission VB « Ce soir, plus d'affiches, moins de blocs »** (branche `chantier/ce-soir`)
+
+   | # | Étape | Niveau | Critère |
+   |---|---|---|---|
+   | VB1 | En-têtes resserrés et galerie « En attente » (design touché) | S | E1, E2 |
+   | VB2 | Découverte et Suggestion personnalisées | S | E3, E4 |
+   | VB3 | Contrôle de tous les boutons et clôture ; numéro de version | H puis S | E5 |
+
+   - **E1** Recherche, Mes listes et Ce soir : sur le téléphone de Kinder, la première rangée d'affiches commence dans la moitié haute de l'écran ; les filtres secondaires se replient derrière un bouton.
+   - **E2** En attente : une galerie pleine page de tous les titres en cours et à voir, avec un filtre Tout / Films / Séries et un filtre En cours / À voir.
+   - **E3** Découverte : uniquement des titres absents des listes, choisis selon les listes et les notes de Kinder ; le défilement continue sans fin tant que le catalogue en fournit, et aucun titre n'apparaît deux fois.
+   - **E4** Suggestion : un mélange de titres « à voir » de ses listes et de nouveautés ; jamais un titre vu ou abandonné.
+   - **E5** Chaque bouton des quatre onglets fait ce qu'il annonce ; tableau bouton / effet / verdict rendu à Kinder.
 2. Retours d'essai du 2026-10-25 : 18 points notés, liste et ordre dans `PLAN_V2.md`.
 3. Relais Cloudflare pour la clé TMDB (décidé le 2026-09-26, pas construit).
 
