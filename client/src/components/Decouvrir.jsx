@@ -1,3 +1,4 @@
+import { titreLisible } from '../tmdb.js';
 import { useEffect, useState } from 'react';
 import Rail from './Rail.jsx';
 import HorsLigne from './HorsLigne.jsx';
@@ -40,7 +41,9 @@ async function titresDe(rayon, { media = 'all', page = 1, plateformes = [], noms
     const refs = await getRecommandationsAmis();
     const cartes = await cartesDe(filtrer(refs, media).slice(0, 60));
     const parCle = new Map(refs.map((r) => [keyOf(r), r.amis]));
-    const liste = cartes.map((c) => ({ ...c, amis: parCle.get(keyOf(c)) }));
+    const liste = cartes
+      .filter((c) => titreLisible(c.title))
+      .map((c) => ({ ...c, amis: parCle.get(keyOf(c)) }));
     return noms ? garderSurMesPlateformes(liste, noms) : liste;
   }
   if (rayon.type === 'comme') {

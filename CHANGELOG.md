@@ -4,6 +4,9 @@
 > `PLAN_ANDROID.md` et `PROJET_CONTEXTE.md`. Écrit le 2026-09-19 à partir de ces fichiers et de
 > l'historique de versions.
 
+## 2027-01-01 — Réparations, VA2 : titres lisibles
+- [FIX] Catalogue en français : titre français, sinon anglais ; en chinois, japonais ou coréen seulement, le titre n'est plus proposé (la recherche par titre et les listes le gardent). À essayer sur téléphone.
+
 ## 2027-01-01 — Réparations, VA1 : reconnexion Google
 - [FIX] « Reconnecter » (bandeau et Réglages > Sauvegarde) ouvre l'écran Google puis envoie la sauvegarde ; tout échec est affiché. « Se connecter » envoie aussi la sauvegarde. À essayer sur téléphone.
 
