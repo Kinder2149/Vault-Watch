@@ -13,13 +13,13 @@
 
 ```
 STATUT DU PROJET : En production
-MISSION : Essai sur téléphone : sauvegarde cloud (S0 à S5), fusion des conflits (B6), notifications de sortie — En attente de ton test
+MISSION : aucune (« Essai sur téléphone » close le 2027-01-01 ; suivante : « Réparations », après Moneta « Sauvegarde protégée »)
 REPRISE
-  Fait : 2.5 en ligne sur le Play Store, listes intactes (dit par Kinder le 2026-12-31) ; 500 tests verts ; version-2.5 fusionnée dans main
-  Reste : essai sur téléphone : S0, S5, B6, notifications de sortie (section 9, point 1)
-  Prochaine action : Kinder essaie sur son téléphone : « Dernière tentative » de sauvegarde (S0), sauvegarde cloud (S5), fusion des conflits (B6), notifications de sortie
-  Branche : main (Kinder2149/Vault-Watch)
-  Date : 2026-12-31
+  Fait : sauvegarde cloud et fusion des conflits validées par Kinder le 2027-01-01 ; plan « Réparations » (D1 à D5) et « Ce soir » (E1 à E5) validés, état « Plan prêt »
+  Reste : « Réparations » puis « Ce soir » ; « Dernière tentative » et notifications de sortie rejoignent le test final de « Réparations »
+  Prochaine action : chantier « Réparations », plan en section 5 de PROJETS/Methode/RETOURS_KINDER_2027-01-01.md
+  Branche : chantier/reparations (partie de main)
+  Date : 2027-01-01
 SERVICES : section 2
 IDÉES PARQUÉES :
   - Mise en ligne et partage social (non décidé)
@@ -348,7 +348,7 @@ Maximum 5 fichiers .md (hors graphify-out/ et dossier d'archive).
 
 > Missions à venir, numérotées dans l'ordre où elles passeront.
 
-1. Fin de l'essai sur téléphone (mission active, voir le bloc STATUT) : S0 lire « Dernière tentative » sur le téléphone de Kinder ; S5 vérification par une autre IA puis capture de Kinder ; B6 fusion des conflits, vérification puis essai de Kinder ; notifications de sortie (codées le 2026-09-27), essai de Kinder. Niveau et critère de chaque étape : à vérifier (détail dans `PLAN_V2.md`).
+1. « Réparations » puis « Ce soir » : plan et critères validés le 2027-01-01 (section 5 de `PROJETS/Methode/RETOURS_KINDER_2027-01-01.md`).
 2. Retours d'essai du 2026-10-25 : 18 points notés, liste et ordre dans `PLAN_V2.md`.
 3. Relais Cloudflare pour la clé TMDB (décidé le 2026-09-26, pas construit).
 

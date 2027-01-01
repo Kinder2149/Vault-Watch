@@ -4,6 +4,9 @@
 > `PLAN_ANDROID.md` et `PROJET_CONTEXTE.md`. Écrit le 2026-09-19 à partir de ces fichiers et de
 > l'historique de versions.
 
+## 2027-01-01 — Mission « Essai sur téléphone » close
+- [DOC] Sauvegarde cloud et fusion des conflits validées par Kinder ; « Dernière tentative » et notifications de sortie reportées au test final de « Réparations ».
+
 ## 2026-12-31 — 2.5 en ligne, essai sur téléphone attendu
 - [DOC] La mission passe « En attente de ton test » (S0, S5, B6, notifications) ; version-2.5 fusionnée dans main.
 
