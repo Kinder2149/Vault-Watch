@@ -4,6 +4,9 @@
 > `PLAN_ANDROID.md` et `PROJET_CONTEXTE.md`. Écrit le 2026-09-19 à partir de ces fichiers et de
 > l'historique de versions.
 
+## 2027-01-01 — Réparations, VA5 : version de test 2.6
+- [CHORE] Contrôles de clôture (523 tests et 20 tests de règles verts) ; numéro monté en 2.6 (versionCode 10) et paquet signé pour le test interne Play (`apk-test/vault-watch-2.6.aab`), non envoyé.
+
 ## 2027-01-01 — Réparations, VA4 : épisodes précédents et synopsis
 - [FEAT] Cocher un épisode propose de cocher tous les précédents diffusés, saisons précédentes comprises ; le synopsis d'une série suivie passe sous les épisodes. À essayer sur téléphone.
 
