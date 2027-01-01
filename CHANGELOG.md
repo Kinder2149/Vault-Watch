@@ -4,6 +4,10 @@
 > `PLAN_ANDROID.md` et `PROJET_CONTEXTE.md`. Écrit le 2026-09-19 à partir de ces fichiers et de
 > l'historique de versions.
 
+## 2027-01-01 — Missions « Réparations » et « Ce soir » closes
+- Validation écrite de Kinder (« ok je valide on continue »). Fusionnées dans main, 543 tests verts, 2.7 (code 11) préparée, non publiée.
+- Non essayé sur téléphone : la reconnexion Google (D1), impossible avec l'APK de test ; à voir avec la 2.7 de la Play Console. Détail : `_archives/missions_2027-01-01.md`.
+
 ## 2027-01-01 — APK de test 2.7 à côté de l'application
 - [CHORE] `apk-test/vault-watch-test-2.7.apk` : « Vault Watch Test » (identifiant en .test, signature de test), fabriqué sans modification enregistrée ; connexion Google et Drive inopérants dans cet APK. Non installé.
 

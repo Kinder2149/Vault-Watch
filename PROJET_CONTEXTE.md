@@ -13,13 +13,12 @@
 
 ```
 STATUT DU PROJET : En production
-MISSION : Réparations (VA) — En attente de ton test
-MISSION : Ce soir (VB) — En chantier
+MISSION : aucune (« Réparations » et « Ce soir » closes le 2027-01-01)
 REPRISE
-  Fait : « Réparations » fusionnée dans main ; « Ce soir » VB1 à VB3, vérification finale et retouche (08bc5ff), 543 tests verts ; paquet 2.7 (code 11, contient les deux missions) dans apk-test, non envoyé
-  Reste : accord de fusion de chantier/ce-soir ; test de Kinder des deux missions avec la 2.7 (apk-test/TEST_TELEPHONE_2.7.txt) et ses validations ; à arbitrer : « Nouveautés » et « À venir » retirées, « Idée du soir » ignore le filtre Films/Séries ; graphify, section 8 et résumé au CHANGELOG avant clôture
-  Prochaine action : demander à Kinder son accord écrit pour fusionner chantier/ce-soir
-  Branche : chantier/ce-soir (partie de main ; graphify-out modifié, laissé de côté)
+  Fait : les deux missions fusionnées dans main et validées par Kinder ; 543 tests verts ; paquet 2.7 (code 11) dans apk-test, non envoyé
+  Reste : publication de la 2.7 par Kinder (« Tests internes » puis production), où la reconnexion Google (D1, non essayée sur téléphone) sera vue ; à arbitrer : « Nouveautés » et « À venir » retirées, « Idée du soir » ignore le filtre Films/Séries
+  Prochaine action : Kinder dépose apk-test/vault-watch-2.7.aab en « Tests internes » (marche à suivre : apk-test/TEST_TELEPHONE_2.7.txt, partie B)
+  Branche : main (dépôt Vault-Watch ; graphify-out modifié, non enregistré)
   Date : 2027-01-01
 SERVICES : section 2
 IDÉES PARQUÉES :
@@ -174,7 +173,7 @@ l'autorisation Drive sans réafficher l'écran de compte Google.
 15. **Fusion des conflits de sauvegarde** : « Fusionner » (union des titres, épisodes, visionnages, listes ; statut le plus avancé ; valeur du téléphone en cas de désaccord) dans l'écran de conflit.
 
 **🚧 En cours** (mission actuelle uniquement)
-- Essai sur téléphone (sauvegarde cloud, fusion des conflits, notifications de sortie) : voir le bloc STATUT
+- Aucune mission en cours.
 
 **❌ Bugs connus**
 - à vérifier (aucun relevé à la remise à plat du 2026-12-16)
@@ -335,12 +334,12 @@ Maximum 5 fichiers .md (hors graphify-out/ et dossier d'archive).
 
 ## 8. SESSION EN COURS
 
-**Graphify :** ☐ GRAPH_REPORT.md présent (daté du 2026-10-27, en retard sur le dernier commit : mise à jour à l'étape 8 de la mission « Remise à plat des fiches »)
+**Graphify :** GRAPH_REPORT.md présent, mis à jour à la clôture du 2027-01-01
 **Objectif de la session :** aucune session ouverte
 **Fichiers concernés :** —
 **Hors scope cette session :** —
-**Résultat fin de session :** —
-**Graphe mis à jour :** ☐ Non
+**Résultat fin de session :** « Réparations » et « Ce soir » closes (2027-01-01)
+**Graphe mis à jour :** à confirmer ci-dessous
 
 
 ---
@@ -349,38 +348,7 @@ Maximum 5 fichiers .md (hors graphify-out/ et dossier d'archive).
 
 > Missions à venir, numérotées dans l'ordre où elles passeront.
 
-1. « Réparations » puis « Ce soir » : plan et critères validés le 2027-01-01 (section 5 de `PROJETS/Methode/RETOURS_KINDER_2027-01-01.md`).
-
-   **Mission VA « Réparations »** (fusionnée le 2027-01-01, en attente du test de Kinder)
-
-   | # | Étape | Niveau | Critère |
-   |---|---|---|---|
-   | VA1 | Reconnexion Google | S | D1 |
-   | VA2 | Titres en chinois et en japonais | S | D2 |
-   | VA3 | Contenus de Découverte et Suggestion échangés | H | D3 |
-   | VA4 | Épisodes précédents et synopsis (design touché) | S | D4, D5 |
-   | VA5 | Clôture : vérification finale, version de test | S | D1 à D5 |
-
-   - **D1** Après une déconnexion, « Reconnecter » ouvre l'écran Google ; une fois le compte choisi, le bandeau disparaît et la sauvegarde part. En cas d'échec, la raison s'affiche.
-   - **D2** Catalogue en français : plus aucun titre en caractères chinois, japonais ou coréens. Titre français, sinon anglais ; sans aucun des deux, le titre n'est pas proposé. Les listes de Kinder et la recherche n'en perdent aucun.
-   - **D3** Dans « Ce soir », Découverte montre tendances et nouveautés, Suggestion montre ce qui est calculé d'après le suivi.
-   - **D4** Cocher l'épisode 4 propose de valider tous les épisodes précédents non cochés, saisons précédentes comprises (épisodes spéciaux exclus), en un geste ; refuser ne coche que le 4.
-   - **D5** Le synopsis est juste en dessous des saisons et épisodes.
-   - **Au test final de Kinder, en plus** : « Dernière tentative » (Réglages > Sauvegarde) et notifications de sortie.
-
-   **Mission VB « Ce soir, plus d'affiches, moins de blocs »** (branche `chantier/ce-soir`)
-
-   | # | Étape | Niveau | Critère |
-   |---|---|---|---|
-   | VB1 | En-têtes resserrés et galerie « En attente » (design touché) | S | E1, E2 |
-   | VB2 | Découverte et Suggestion personnalisées | S | E3, E4 |
-   | VB3 | Contrôle de tous les boutons et clôture ; numéro de version | H puis S | E5 |
-
-   - **E1** Recherche, Mes listes et Ce soir : sur le téléphone de Kinder, la première rangée d'affiches commence dans la moitié haute de l'écran ; les filtres secondaires se replient derrière un bouton.
-   - **E2** En attente : une galerie pleine page de tous les titres en cours et à voir, avec un filtre Tout / Films / Séries et un filtre En cours / À voir.
-   - **E3** Découverte : uniquement des titres absents des listes, choisis selon les listes et les notes de Kinder ; le défilement continue sans fin tant que le catalogue en fournit, et aucun titre n'apparaît deux fois.
-   - **E4** Suggestion : un mélange de titres « à voir » de ses listes et de nouveautés ; jamais un titre vu ou abandonné.
-   - **E5** Chaque bouton des quatre onglets fait ce qu'il annonce ; tableau bouton / effet / verdict rendu à Kinder.
+1. Publier la 2.7 (geste de Kinder) et y essayer la reconnexion Google.
 2. Retours d'essai du 2026-10-25 : 18 points notés, liste et ordre dans `PLAN_V2.md`.
 3. Relais Cloudflare pour la clé TMDB (décidé le 2026-09-26, pas construit).
 
