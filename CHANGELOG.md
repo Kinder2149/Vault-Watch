@@ -4,6 +4,9 @@
 > `PLAN_ANDROID.md` et `PROJET_CONTEXTE.md`. Écrit le 2026-09-19 à partir de ces fichiers et de
 > l'historique de versions.
 
+## 2027-01-01 — Réparations, VA4 : épisodes précédents et synopsis
+- [FEAT] Cocher un épisode propose de cocher tous les précédents diffusés, saisons précédentes comprises ; le synopsis d'une série suivie passe sous les épisodes. À essayer sur téléphone.
+
 ## 2027-01-01 — Réparations, VA3 : contenus de Découverte et Suggestion échangés
 - [FIX] Dans « Ce soir », « Découverte » montre les tendances et nouveautés (TMDB) et « Suggestion » les recommandations calculées d'après ton suivi. À essayer sur téléphone.
 

@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import Icon from './Icon.jsx';
 import Visionnages from './Visionnages.jsx';
 
@@ -26,6 +27,10 @@ export default function FicheSaisons({
   onRetirerVisionnage,
   onChangeDate,
   onAjouterDate,
+  precedents, // { saison, episode, groupes } : la question posée sous l'épisode coché
+  onCocherPrecedents,
+  onRefuserPrecedents,
+  synopsis,
 }) {
   return (
     <>
@@ -82,8 +87,12 @@ export default function FicheSaisons({
                             const vus = visionnagesParEpisode.get(`${expanded}-${ep.episodeNumber}`) || [];
                             const id = `ep-${expanded}-${ep.episodeNumber}`;
                             const datesOuvertes = episodeDates === ep.episodeNumber;
+                            const question =
+                              precedents?.saison === expanded &&
+                              precedents.episode === ep.episodeNumber;
                             return (
-                              <li key={ep.episodeNumber} className="ep">
+                              <Fragment key={ep.episodeNumber}>
+                              <li className="ep">
                                 <label className="ep__lib" htmlFor={id}>
                                   <span className="ep__num">
                                     E{String(ep.episodeNumber).padStart(2, '0')}
@@ -143,6 +152,16 @@ export default function FicheSaisons({
                                   />
                                 )}
                               </li>
+                              {question && (
+                                <li>
+                                  <QuestionPrecedents
+                                    precedents={precedents}
+                                    onOui={onCocherPrecedents}
+                                    onNon={onRefuserPrecedents}
+                                  />
+                                </li>
+                              )}
+                              </Fragment>
                             );
                           })}
                         </ul>
@@ -167,6 +186,8 @@ export default function FicheSaisons({
         </ul>
       </section>
 
+      {synopsis}
+
       <section className="sec">
         <button className="btn btn--ghost btn--wide" onClick={onToggleSerie} disabled={busy}>
           <Icon name="check" size={16} />
@@ -174,5 +195,29 @@ export default function FicheSaisons({
         </button>
       </section>
     </>
+  );
+}
+
+// « Cocher aussi les précédents ? » : posée sous l'épisode qu'on vient de cocher.
+function QuestionPrecedents({ precedents, onOui, onNon }) {
+  const { saison, groupes } = precedents;
+  const n = groupes.reduce((total, g) => total + g.numeros.length, 0);
+  const avant = groupes.some((g) => g.season < saison) ? ', saisons précédentes comprises' : '';
+  return (
+    <div className="backup__confirm" role="alertdialog" aria-live="polite">
+      <p>
+        {n === 1
+          ? `1 épisode précédent n'est pas coché${avant}. Le cocher aussi ?`
+          : `${n} épisodes précédents ne sont pas cochés${avant}. Les cocher aussi ?`}
+      </p>
+      <div className="backup__actions">
+        <button className="btn btn--primary" onClick={onOui}>
+          {n === 1 ? 'Oui, le cocher' : 'Oui, les cocher'}
+        </button>
+        <button className="btn btn--ghost" onClick={onNon}>
+          Non, seulement celui-ci
+        </button>
+      </div>
+    </div>
   );
 }

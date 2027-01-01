@@ -8,6 +8,7 @@ import {
   markEpisode,
   unmarkEpisode,
   markWholeSeason,
+  episodesPrecedents,
   unmarkWholeSeason,
   markSeasonWatched,
   markSeriesWatched,
@@ -225,9 +226,15 @@ export default function Detail({
 
   // Épisode dont on montre les dates (un seul à la fois).
   const [episodeDates, setEpisodeDates] = useState(null);
-  // Épisode coché alors que des épisodes plus tôt dans la saison ne le sont pas :
-  // on propose de cocher aussi les précédents. { saison, numeros }
+  // Épisode coché alors que des épisodes plus tôt dans la série ne le sont pas :
+  // on propose de cocher aussi les précédents. { saison, episode, groupes }
   const [precedents, setPrecedents] = useState(null);
+  // Seule la dernière demande compte : une réponse tardive ne rouvre pas la question.
+  const demandePrecedents = useRef(0);
+  function oublierPrecedents() {
+    demandePrecedents.current += 1;
+    setPrecedents(null);
+  }
 
   // « J'ai revu toute la saison » : +1 visionnage sur chaque épisode déjà vu.
   async function revoirSaison() {
@@ -391,7 +398,7 @@ export default function Detail({
     progress != null && progress.watched > 0 && progress.watched >= (progress.aired ?? 0);
 
   async function openSeason(seasonNumber) {
-    setPrecedents(null);
+    oublierPrecedents();
     if (expanded === seasonNumber) {
       setExpanded(null);
       return;
@@ -409,21 +416,14 @@ export default function Detail({
   }
 
   async function toggleEpisode(ep) {
+    const saison = expanded;
+    oublierPrecedents();
+    const demande = demandePrecedents.current;
     try {
-      if (ep.watched) await unmarkEpisode(item.id, expanded, ep.episodeNumber);
+      if (ep.watched) await unmarkEpisode(item.id, saison, ep.episodeNumber);
       else {
-        await markEpisode(item.id, expanded, ep.episodeNumber);
+        await markEpisode(item.id, saison, ep.episodeNumber);
         vibre();
-        const aujourdhui = new Date().toISOString().slice(0, 10);
-        const manquants = episodes
-          .filter(
-            (e) =>
-              e.episodeNumber < ep.episodeNumber &&
-              !e.watched &&
-              (!e.airDate || e.airDate <= aujourdhui)
-          )
-          .map((e) => e.episodeNumber);
-        setPrecedents(manquants.length > 0 ? { saison: expanded, numeros: manquants } : null);
       }
       setEpisodes((prev) =>
         prev.map((e) =>
@@ -431,23 +431,30 @@ export default function Detail({
         )
       );
       refreshProgress();
+      if (ep.watched) return;
+      const groupes = await episodesPrecedents(item.id, saison, ep.episodeNumber);
+      if (demande === demandePrecedents.current && groupes.length > 0) {
+        setPrecedents({ saison, episode: ep.episodeNumber, groupes });
+      }
     } catch (e) {
       setError(e.message);
     }
   }
 
   async function cocherPrecedents() {
-    const { saison, numeros } = precedents;
-    setPrecedents(null);
+    const { saison, groupes } = precedents;
+    oublierPrecedents();
     try {
-      await markWholeSeason(item.id, saison, numeros);
+      for (const g of groupes) await markWholeSeason(item.id, g.season, g.numeros);
       vibre();
+      const ici = groupes.find((g) => g.season === saison)?.numeros ?? [];
       setEpisodes((prev) =>
-        prev.map((e) => (numeros.includes(e.episodeNumber) ? { ...e, watched: true } : e))
+        prev.map((e) => (ici.includes(e.episodeNumber) ? { ...e, watched: true } : e))
       );
-      refreshProgress();
     } catch (e) {
       setError(e.message);
+    } finally {
+      refreshProgress();
     }
   }
 
@@ -545,6 +552,25 @@ export default function Detail({
       : null;
   const synopsisLong = (info?.overview || '').length > 190;
 
+  // Une série suivie le montre juste sous ses saisons ; les autres fiches, plus bas.
+  const synopsis = info?.overview ? (
+    <section className="sec">
+      <header className="sec__head">
+        <div className="sec__txt">
+          <h3 className="sec__title">Synopsis</h3>
+        </div>
+      </header>
+      <p className={`synopsis ${synopsisLong && !synopsisOuvert ? 'synopsis--replie' : ''}`}>
+        {info.overview}
+      </p>
+      {synopsisLong && (
+        <button className="lien lien--gauche" onClick={() => setSynopsisOuvert((o) => !o)}>
+          {synopsisOuvert ? 'Réduire' : 'Lire la suite'}
+        </button>
+      )}
+    </section>
+  ) : null;
+
   return (
     <div className="overlay" onClick={onClose}>
       <div className="sheet fiche" onClick={(e) => e.stopPropagation()}>
@@ -628,25 +654,11 @@ export default function Detail({
                 onRetirerVisionnage={retirerVisionnage}
                 onChangeDate={changerDateVisionnage}
                 onAjouterDate={ajouterVisionnageDate}
+                precedents={precedents}
+                onCocherPrecedents={cocherPrecedents}
+                onRefuserPrecedents={oublierPrecedents}
+                synopsis={synopsis}
               />
-              {precedents && (
-                <div className="backup__confirm" role="alertdialog" aria-live="polite">
-                  <p>
-                    {precedents.numeros.length === 1
-                      ? "1 épisode plus tôt dans cette saison n'est pas coché."
-                      : `${precedents.numeros.length} épisodes plus tôt dans cette saison ne sont pas cochés.`}{' '}
-                    Les cocher aussi ?
-                  </p>
-                  <div className="backup__actions">
-                    <button className="btn btn--primary" onClick={cocherPrecedents}>
-                      Oui, les cocher
-                    </button>
-                    <button className="btn btn--ghost" onClick={() => setPrecedents(null)}>
-                      Non, seulement celui-ci
-                    </button>
-                  </div>
-                </div>
-              )}
             </>
           )}
 
@@ -720,23 +732,7 @@ export default function Detail({
             </section>
           )}
 
-          {info?.overview && (
-            <section className="sec">
-              <header className="sec__head">
-                <div className="sec__txt">
-                  <h3 className="sec__title">Synopsis</h3>
-                </div>
-              </header>
-              <p className={`synopsis ${synopsisLong && !synopsisOuvert ? 'synopsis--replie' : ''}`}>
-                {info.overview}
-              </p>
-              {synopsisLong && (
-                <button className="lien lien--gauche" onClick={() => setSynopsisOuvert((o) => !o)}>
-                  {synopsisOuvert ? 'Réduire' : 'Lire la suite'}
-                </button>
-              )}
-            </section>
-          )}
+          {!(isSeries && isFollowed) && synopsis}
 
           {info?.cast?.length > 0 && (
             <section className="sec">

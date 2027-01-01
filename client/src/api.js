@@ -344,6 +344,10 @@ export async function unmarkEpisode(seriesId, season, episode) {
   return ecriture(store.unmarkEpisode(requireProfile(), seriesId, season, episode));
 }
 
+export async function episodesPrecedents(seriesId, season, episode) {
+  return store.episodesPrecedents(requireProfile(), seriesId, season, episode);
+}
+
 export async function markWholeSeason(seriesId, season, episodeNumbers) {
   return ecriture(store.markWholeSeason(requireProfile(), seriesId, season, episodeNumbers));
 }
