@@ -347,6 +347,7 @@ export default function Detail({
 
   // Charger saisons + progression dès qu'une série est suivie.
   useEffect(() => {
+    oublierPrecedents(); // retiré du suivi ou autre titre : la question n'a plus de sens
     if (isSeries && isFollowed) {
       getSeasonsProgress(item.id).then(setSeasons).catch((e) => setError(e.message));
       refreshProgress();
@@ -363,6 +364,7 @@ export default function Detail({
   // Cocher une saison depuis sa ligne, sans avoir à la déplier.
   async function toggleSaisonDepuisLaListe(saison, event) {
     event.stopPropagation(); // ne pas déplier/replier la saison au passage
+    oublierPrecedents();
     setBusy(true);
     try {
       if (saisonVue(saison)) await unmarkWholeSeason(item.id, saison.seasonNumber);
@@ -379,6 +381,7 @@ export default function Detail({
   }
 
   async function toggleSerieEntiere() {
+    oublierPrecedents();
     setBusy(true);
     try {
       if (serieVue) await unmarkSeriesWatched(item.id);
@@ -461,6 +464,7 @@ export default function Detail({
   const allWatched = episodes.length > 0 && episodes.every((e) => e.watched);
 
   async function toggleWholeSeason() {
+    oublierPrecedents();
     try {
       if (allWatched) {
         await unmarkWholeSeason(item.id, expanded);
@@ -489,6 +493,7 @@ export default function Detail({
   async function marquerProchain() {
     const next = progress?.next;
     if (!next) return;
+    oublierPrecedents();
     setBusy(true);
     try {
       await markEpisode(item.id, next.season, next.episode);

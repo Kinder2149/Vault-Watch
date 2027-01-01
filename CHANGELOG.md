@@ -4,6 +4,9 @@
 > `PLAN_ANDROID.md` et `PROJET_CONTEXTE.md`. Écrit le 2026-09-19 à partir de ces fichiers et de
 > l'historique de versions.
 
+## 2027-01-01 — Réparations, retouche après vérification
+- [FIX] La question « cocher les épisodes précédents ? » disparaît dès qu'une autre action change les épisodes cochés ; paquet 2.6 (code 10) refabriqué, non envoyé.
+
 ## 2027-01-01 — Réparations, VA5 : version de test 2.6
 - [CHORE] Contrôles de clôture (523 tests et 20 tests de règles verts) ; numéro monté en 2.6 (versionCode 10) et paquet signé pour le test interne Play (`apk-test/vault-watch-2.6.aab`), non envoyé.
 
