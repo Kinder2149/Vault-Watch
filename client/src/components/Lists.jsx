@@ -5,7 +5,7 @@ import AddToListe from './AddToListe.jsx';
 import Filtres from './Filtres.jsx';
 import Vide from './Vide.jsx';
 import { GrilleFantome } from './Fantomes.jsx';
-import { STATUSES, titreCorrespond, resumeBiblio } from '../status.js';
+import { STATUSES, titreCorrespond } from '../status.js';
 import { PlateformesChip, PlateformesNote } from './PlateformesChip.jsx';
 import { getListeItems } from '../api.js';
 import { offresInconnues } from '../plateformes.js';
@@ -18,7 +18,7 @@ import {
   appliquerFiltresBiblio,
 } from '../filtres.js';
 
-// Mes listes. Les 4 statuts en grille, les listes créées à la main en dessous :
+// Mes listes. Les 4 statuts et les listes créées à la main sur une rangée, puis les affiches :
 // avant, tout était mélangé dans une barre latérale pensée pour un écran de PC.
 export default function Lists({
   items,
@@ -136,12 +136,6 @@ export default function Lists({
 
   const selectedListe =
     selected.type === 'liste' ? listes.find((l) => l.id === selected.value) : null;
-  const title = cherche
-    ? 'Dans ma bibliothèque'
-    : selected.type === 'status'
-      ? STATUSES.find((s) => s.value === selected.value).label
-      : selectedListe?.name || '';
-
   const duType =
     mediaFilter === 'all' ? mainItems : mainItems.filter((i) => i.mediaType === mediaFilter);
   // Pendant une recherche on retrouve un titre précis : le tri reste A → Z et les
@@ -217,7 +211,8 @@ export default function Lists({
     if (created) setSelected({ type: 'liste', value: created.id });
   }
 
-  const resume = resumeBiblio(items);
+  // Le point de « Filtres » : un réglage replié agit sur la galerie.
+  const reglageActif = filtresBiblioActifs(filtres) || filtres.tri !== 'ajout' || !!filtres.surMesPlateformes;
   const bibliothequeVide = items.length === 0 && listes.length === 0;
 
   const videLigne = cherche
@@ -234,13 +229,14 @@ export default function Lists({
 
   return (
     <div className="lists">
-      <header className="page-head">
+      <header className="page-head page-head--compact">
         <h2>Mes listes</h2>
-        <p>
-          {items.length === 0
-            ? 'Ta bibliothèque est vide pour l’instant.'
-            : `${items.length} titre${items.length > 1 ? 's' : ''} dans ta bibliothèque`}
-        </p>
+        {!bibliothequeVide && (
+          <button className="sec__all" onClick={onOpenStats} aria-label="Ouvrir les statistiques">
+            Statistiques
+            <Icon name="chevron" size={14} />
+          </button>
+        )}
       </header>
 
       {bibliothequeVide ? (
@@ -252,25 +248,6 @@ export default function Lists({
         />
       ) : (
         <>
-          {/* Trois chiffres : toucher le bandeau ouvre les Statistiques. */}
-          <button className="bandeau-chiffres" onClick={onOpenStats} aria-label="Ouvrir les statistiques">
-            <span className="bandeau-chiffres__case">
-              <b>{resume.titres}</b>
-              <span>titres</span>
-            </span>
-            <span className="bandeau-chiffres__case">
-              <b>{resume.vus}</b>
-              <span>vus</span>
-            </span>
-            <span className="bandeau-chiffres__case">
-              <b>{resume.noteMoyenne != null ? `${resume.noteMoyenne} ★` : '—'}</b>
-              <span>note moyenne</span>
-            </span>
-            <span className="bandeau-chiffres__fleche" aria-hidden="true">
-              <Icon name="chevron" size={18} />
-            </span>
-          </button>
-
           <div className="search-bar lists__search">
             <span className="search-bar__icon" aria-hidden="true">
               <Icon name="search" size={18} />
@@ -278,7 +255,7 @@ export default function Lists({
             <input
               type="text"
               value={recherche}
-              placeholder="Chercher dans mes titres…"
+              placeholder={`Chercher dans mes ${items.length} titre${items.length > 1 ? 's' : ''}…`}
               aria-label="Chercher dans mes titres"
               onChange={(e) => setRecherche(e.target.value)}
             />
@@ -293,80 +270,45 @@ export default function Lists({
             )}
           </div>
 
-          {/* Pendant une recherche, statuts et listes s'effacent : les résultats
-              viennent juste sous le champ, sans avoir à défiler. */}
+          {/* Statuts puis listes perso sur une seule rangée qui défile : les affiches restent près du haut.
+              Pendant une recherche, elle s'efface. */}
           {!cherche && (
-            <>
-              <p className="lists__group">Où j'en suis</p>
-              <div className="lists__statuses">
-                {STATUSES.map((s) => {
-                  const n = statusCount(s.value);
-                  const part = items.length ? Math.round((n / items.length) * 100) : 0;
-                  return (
-                    <button
-                      key={s.value}
-                      className={`statbtn tuile status--${s.value} ${
-                        selected.type === 'status' && selected.value === s.value ? 'on' : ''
-                      }`}
-                      onClick={() => setSelected({ type: 'status', value: s.value })}
-                    >
-                      <span className="tuile__haut">
-                        <span className="statbtn__led"></span>
-                        <span className="tuile__label">{s.label}</span>
-                        <b>{n}</b>
-                      </span>
-                      <span className="tuile__jauge" aria-hidden="true">
-                        <span style={{ width: `${part}%` }} />
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <section className="sec sec--listes">
-                <header className="sec__head">
-                  <div className="sec__txt">
-                    <h3 className="sec__title">Listes personnalisées</h3>
-                  </div>
-                </header>
-                <div className="rail rail--listes" role="list">
-                  {listes.map((l) => (
-                    <button
-                      key={l.id}
-                      role="listitem"
-                      className={`liste-carte ${
-                        selected.type === 'liste' && selected.value === l.id ? 'on' : ''
-                      }`}
-                      onClick={() => setSelected({ type: 'liste', value: l.id })}
-                    >
-                      <span className="mosaique" aria-hidden="true">
-                        {[0, 1, 2, 3].map((i) =>
-                          l.covers?.[i] ? (
-                            <img key={i} src={l.covers[i]} alt="" loading="lazy" />
-                          ) : (
-                            <span key={i} className="mosaique__vide" />
-                          )
-                        )}
-                      </span>
-                      <span className="liste-carte__nom">{l.name}</span>
-                      <span className="liste-carte__n">
-                        {l.count} titre{l.count > 1 ? 's' : ''}
-                      </span>
-                    </button>
-                  ))}
-                  <button role="listitem" className="liste-carte liste-carte--new" onClick={handleNewListe}>
-                    <span className="liste-carte__plus">
-                      <Icon name="plus" size={26} />
-                    </span>
-                    <span className="liste-carte__nom">Nouvelle liste</span>
-                  </button>
-                </div>
-              </section>
-            </>
+            <div className="rail rail--statuts" role="group" aria-label="Statuts et listes">
+              {STATUSES.map((s) => (
+                <button
+                  key={s.value}
+                  className={`statbtn status--${s.value} ${
+                    selected.type === 'status' && selected.value === s.value ? 'on' : ''
+                  }`}
+                  onClick={() => setSelected({ type: 'status', value: s.value })}
+                >
+                  <span className="statbtn__led"></span>
+                  {s.label}
+                  <b>{statusCount(s.value)}</b>
+                </button>
+              ))}
+              {listes.map((l) => (
+                <button
+                  key={l.id}
+                  className={`statbtn statbtn--liste ${
+                    selected.type === 'liste' && selected.value === l.id ? 'on' : ''
+                  }`}
+                  onClick={() => setSelected({ type: 'liste', value: l.id })}
+                >
+                  <Icon name="lists" size={14} />
+                  {l.name}
+                  <b>{l.count}</b>
+                </button>
+              ))}
+              <button className="statbtn statbtn--nouvelle" onClick={handleNewListe}>
+                <Icon name="plus" size={14} />
+                Nouvelle liste
+              </button>
+            </div>
           )}
 
-          {/* Rangée d'outils : le filtre Films / Séries à gauche, « Filtres » à droite ; dessous, le tri, les
-              sagas et « sur mes plateformes » à portée de pouce, sans ouvrir le panneau. */}
+          {/* Rangée d'outils : Films / Séries à gauche, « Filtres » à droite ; le tri, les sagas et « sur mes
+              plateformes » sont repliés derrière ce bouton. */}
           <div className="toolbar">
             <div className="seg seg--sm">
               {[
@@ -385,44 +327,15 @@ export default function Lists({
             </div>
             {!cherche && (
               <button
-                className={`chip chip--filtres ${filtresOuverts || filtresBiblioActifs(filtres) ? 'on' : ''}`}
+                className={`chip chip--filtres ${filtresOuverts || reglageActif ? 'on' : ''}`}
                 aria-expanded={filtresOuverts}
                 onClick={() => setFiltresOuverts((o) => !o)}
               >
                 Filtres
-                {filtresBiblioActifs(filtres) && (
-                  <span className="filtres-bar__dot" aria-hidden="true" />
-                )}
+                {reglageActif && <span className="filtres-bar__dot" aria-hidden="true" />}
               </button>
             )}
           </div>
-          {!cherche && (
-            <div className="toolbar__puces">
-              <label className={`chip chip--tri ${filtres.tri !== 'ajout' ? 'on' : ''}`}>
-                <Icon name="sort" size={14} />
-                <select
-                  value={filtres.tri}
-                  aria-label="Trier par"
-                  onChange={(e) => onFiltres({ ...filtres, tri: e.target.value })}
-                >
-                  {TRIS_BIBLIO.map((t) => (
-                    <option key={t.key} value={t.key}>
-                      {t.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <PlateformesChip filtres={filtres} onChange={onFiltres} />
-              <button
-                className={`chip ${regrouper ? 'on' : ''}`}
-                aria-pressed={regrouper}
-                onClick={basculeRegrouper}
-                title="Regrouper les films d'une même saga"
-              >
-                Sagas
-              </button>
-            </div>
-          )}
           {!cherche && (
             <PlateformesNote
               filtres={filtres}
@@ -434,19 +347,31 @@ export default function Lists({
             />
           )}
           {!cherche && filtresOuverts && (
-            <Filtres
-              filtres={filtres}
-              onChange={onFiltres}
-              tris={TRIS_BIBLIO}
-              avecTri={false}
-              avecNote
-              genres={genresPresents}
-              vides={FILTRES_BIBLIO_VIDES}
-              actifs={filtresBiblioActifs}
-            />
+            <>
+              <div className="toolbar__puces">
+                <PlateformesChip filtres={filtres} onChange={onFiltres} />
+                <button
+                  className={`chip ${regrouper ? 'on' : ''}`}
+                  aria-pressed={regrouper}
+                  onClick={basculeRegrouper}
+                  title="Regrouper les films d'une même saga"
+                >
+                  Sagas
+                </button>
+              </div>
+              <Filtres
+                filtres={filtres}
+                onChange={onFiltres}
+                tris={TRIS_BIBLIO}
+                avecNote
+                genres={genresPresents}
+                vides={FILTRES_BIBLIO_VIDES}
+                actifs={filtresBiblioActifs}
+              />
+            </>
           )}
 
-          {selectedListe && !cherche ? (
+          {selectedListe && !cherche && (
             <section className="panel panel--liste">
               <div className="panel__entete">
                 <h3 className="panel__title">{selectedListe.name}</h3>
@@ -483,9 +408,10 @@ export default function Lists({
                 </button>
               </div>
             </section>
-          ) : (
+          )}
+          {cherche && (
             <div className="sechead">
-              <h3>{title}</h3>
+              <h3>Dans ma bibliothèque</h3>
               <span className="sechead__count">{filteredItems.length}</span>
             </div>
           )}

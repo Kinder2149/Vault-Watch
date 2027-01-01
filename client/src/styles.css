@@ -373,7 +373,6 @@ button { font-family: inherit; }
   font-size: .68rem; text-transform: uppercase; letter-spacing: .13em;
   color: var(--muted); margin: .3rem 0 .55rem;
 }
-.lists__statuses { display: grid; grid-template-columns: repeat(2, 1fr); gap: .5rem; margin-bottom: .4rem; }
 .statbtn {
   display: flex; align-items: center; gap: .5rem; min-height: 46px;
   padding: .6rem .7rem; border-radius: 12px; cursor: pointer; text-align: left;
@@ -1059,12 +1058,6 @@ button { font-family: inherit; }
   display: flex; flex-wrap: wrap; gap: var(--s-2); margin: calc(var(--s-2) * -1) 0 var(--s-4);
 }
 .toolbar__puces > .chip { flex: none; display: inline-flex; align-items: center; gap: var(--s-2); min-height: 34px; padding: 0 var(--s-4); font-size: var(--t-xs); white-space: nowrap; }
-.chip--tri { position: relative; }
-.chip--tri select {
-  appearance: none; -webkit-appearance: none; border: 0; background: transparent; color: inherit;
-  font: inherit; padding: 0 2px; cursor: pointer; max-width: 11rem;
-}
-.chip--tri select option { color: initial; }
 .plateformes-note { margin: calc(var(--s-2) * -1) 0 var(--s-4); }
 .chip--filtres { display: inline-flex; align-items: center; gap: var(--s-2); min-height: 34px; padding: 0 var(--s-4); font-size: var(--t-xs); }
 .panel__texte { font-size: .95rem; }
@@ -1385,39 +1378,8 @@ button { font-family: inherit; }
 .resume__barre > span { display: block; height: 100%; background: var(--gold); border-radius: 2px; }
 
 /* --- Mes listes et Statistiques (M4) --- */
-.bandeau-chiffres {
-  display: flex; align-items: center; width: 100%; margin: 0 0 var(--s-4); padding: var(--s-3) var(--s-4);
-  background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md);
-  color: var(--text); font: inherit; cursor: pointer; text-align: left; min-height: 64px;
-}
-.bandeau-chiffres:active { transform: scale(.99); }
-.bandeau-chiffres__case { flex: 1; display: grid; gap: 2px; justify-items: center; }
-.bandeau-chiffres__case + .bandeau-chiffres__case { border-left: 1px solid var(--border); }
-.bandeau-chiffres__case b { font-family: var(--serif); font-size: var(--t-lg); font-variant-numeric: tabular-nums; }
-.bandeau-chiffres__case span { color: var(--muted); font-size: var(--t-xs); }
-.bandeau-chiffres__fleche { color: var(--muted); margin-left: var(--s-2); display: grid; }
 
-.tuile { flex-direction: column; align-items: stretch; gap: var(--s-2); }
-.tuile__haut { display: flex; align-items: center; gap: var(--s-2); }
-.tuile__label { flex: 1; }
-.tuile__jauge { display: block; height: 4px; border-radius: 2px; background: var(--surface2); overflow: hidden; }
-.tuile__jauge > span { display: block; height: 100%; background: var(--sc); border-radius: 2px; transition: width var(--dur) var(--ease); }
 
-.sec--listes { margin-top: var(--s-5); }
-.rail--listes { padding-bottom: var(--s-1); }
-.liste-carte {
-  flex: 0 0 132px; display: grid; gap: var(--s-1); align-content: start; text-align: left;
-  padding: var(--s-2); border-radius: var(--r-md); border: 1px solid var(--border);
-  background: var(--surface); color: var(--text); font: inherit; cursor: pointer; scroll-snap-align: start;
-}
-.liste-carte.on { border-color: var(--gold); background: var(--gold-soft); }
-.liste-carte:active { transform: scale(.97); }
-.mosaique { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 2px; aspect-ratio: 1; border-radius: 8px; overflow: hidden; }
-.mosaique img, .mosaique__vide { width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: cover; display: block; background: var(--surface2); }
-.liste-carte__nom { font-family: var(--serif); font-weight: 700; font-size: var(--t-sm); line-height: 1.2; overflow-wrap: anywhere; }
-.liste-carte__n { color: var(--muted); font-size: var(--t-xs); }
-.liste-carte--new { place-items: center; align-content: center; border-style: dashed; color: var(--gold-strong); min-height: 150px; text-align: center; }
-.liste-carte__plus { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--gold-soft); }
 
 .liste-actions { display: flex; gap: var(--s-2); padding: var(--s-3) var(--s-4) var(--s-4); }
 .liste-actions .btn { display: inline-flex; align-items: center; gap: var(--s-2); }
@@ -1510,14 +1472,26 @@ button { font-family: inherit; }
   from { opacity: 0; }
   to { opacity: 1; }
 }
-.settings__line--btn:active, .ligne-ami:active, .statbtn:active, .liste-carte:active, .choix-theme__ligne:active,
+.settings__line--btn:active, .ligne-ami:active, .statbtn:active, .choix-theme__ligne:active,
 .profil__main:active { background: var(--surface2); }
 .statuspick__btn { transition: transform var(--dur) var(--ease), background-color var(--dur) var(--ease), border-color var(--dur) var(--ease); }
 .statuspick__btn:active { transform: scale(.95); }
-.statbtn:active, .liste-carte:active { transform: scale(.97); }
+.statbtn:active { transform: scale(.97); }
 
 /* État de la sauvegarde cloud : une phrase, la cause s'il y en a une, l'action qui y mène. */
 .etat-sauvegarde { display: flex; flex-direction: column; gap: var(--s-1); align-items: flex-start; margin: var(--s-3) 0; padding: var(--s-3); border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); }
 .etat-sauvegarde--ok { border-color: color-mix(in srgb, var(--vu, #3ba776) 60%, var(--border)); }
 .etat-sauvegarde--bloque { border-color: var(--gold); background: var(--gold-soft); }
 .etat-sauvegarde .btn { margin-top: var(--s-2); }
+
+/* ---------- En-têtes resserrés : les affiches d'abord (2027-01-01) ---------- */
+.page-head--compact { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); margin: 0 0 var(--s-3); }
+.page-head--compact h2 { font-size: var(--t-lg); }
+.subtabs, .content .seg[aria-label="Chercher par"] { margin-bottom: var(--s-3); }
+.rail--statuts { margin-bottom: var(--s-2); }
+.rail--statuts .statbtn { flex: 0 0 auto; min-height: 44px; white-space: nowrap; }
+.statbtn--liste, .statbtn--nouvelle { --sc: var(--gold); }
+.statbtn--nouvelle { border-style: dashed; color: var(--gold-strong); }
+.tonight .toolbar, .lists .toolbar { margin-bottom: var(--s-3); }
+.tonight .toolbar__puces { margin-top: 0; margin-bottom: var(--s-3); }
+.galerie { align-items: start; margin-bottom: var(--s-5); }

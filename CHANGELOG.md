@@ -4,6 +4,9 @@
 > `PLAN_ANDROID.md` et `PROJET_CONTEXTE.md`. Écrit le 2026-09-19 à partir de ces fichiers et de
 > l'historique de versions.
 
+## 2027-01-01 — « Ce soir », VB1 : les affiches d'abord
+- [FEAT] En-têtes resserrés et filtres secondaires derrière « Filtres » (Recherche, Mes listes) ; « En attente » devient une galerie pleine page (Tout / Films / Séries, En cours / À voir), « Idée du soir » derrière un bouton. 534 tests verts. À essayer sur téléphone.
+
 ## 2027-01-01 — « Réparations » fusionnée, en attente du test de Kinder
 - Reconnexion Google, titres lisibles, Découverte / Suggestion remises à leur place, épisodes précédents, synopsis sous les épisodes. D2 à D5 vérifiés ; D1 à voir sur téléphone. 529 tests verts ; 2.6 (code 10) préparée, non envoyée.
 
