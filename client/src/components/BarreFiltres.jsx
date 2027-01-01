@@ -4,7 +4,8 @@ import { PlateformesChip, PlateformesNote } from './PlateformesChip.jsx';
 import { TRIS } from '../filtres.js';
 
 // La rangée d'outils commune des écrans qui filtrent : le sélecteur Tout / Films / Séries à gauche, la puce
-// « Filtres » à droite (avec un point quand un filtre est actif), et le panneau dessous quand on l'ouvre.
+// « Filtres » à droite (avec un point quand un filtre est actif), et le panneau dessous quand on l'ouvre
+// (« Sur mes plateformes » en fait partie).
 // Elle ne garde que l'état d'ouverture du panneau : les filtres vivent chez le parent.
 //
 //  - `filtres` / `onChange` : l'état des filtres (voir FILTRES_DECOUVERTE_VIDES dans filtres.js) ;
@@ -24,7 +25,7 @@ export default function BarreFiltres({
   note = null, // une ligne sous le panneau ouvert (par exemple pourquoi la plateforme n'y est pas)
 }) {
   const [ouvert, setOuvert] = useState(false);
-  const enCours = actifs(filtres);
+  const enCours = actifs(filtres) || !!filtres.surMesPlateformes;
 
   return (
     <div className="barre-filtres">
@@ -57,13 +58,12 @@ export default function BarreFiltres({
           {enCours && <span className="filtres-bar__dot" aria-hidden="true" />}
         </button>
       </div>
-      {surMesPlateformes && (
-        <>
-          <div className="toolbar__puces">
-            <PlateformesChip filtres={filtres} onChange={onChange} />
-          </div>
-          <PlateformesNote filtres={filtres} info={surMesPlateformes} />
-        </>
+      {/* La note reste visible panneau fermé : un filtre qui masque des titres se dit. */}
+      {surMesPlateformes && <PlateformesNote filtres={filtres} info={surMesPlateformes} />}
+      {ouvert && surMesPlateformes && (
+        <div className="toolbar__puces">
+          <PlateformesChip filtres={filtres} onChange={onChange} />
+        </div>
       )}
       {ouvert && (
         <Filtres

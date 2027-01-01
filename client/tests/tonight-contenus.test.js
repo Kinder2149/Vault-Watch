@@ -1,6 +1,5 @@
-// D3 (Réparations VA3) : dans « Ce soir », « Découverte » montre les tendances et nouveautés
-// (Rubriques, catalogue TMDB) ; « Suggestion » montre ce qui est calculé d'après le suivi
-// (Suggestions, « Parce que tu as aimé… »). Test N1 : lecture du JSX, sans rendu.
+// D3 puis E3/E4 (VB2) : « Découverte » est le fil personnalisé ; « Suggestion » mêle « à voir » et nouveautés.
+// Test N1 : lecture du JSX, sans rendu.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -22,7 +21,7 @@ function panneau(onglet) {
 }
 
 describe('Ce soir : contenus des sous-onglets (D3)', () => {
-  it('Découverte affiche les tendances et nouveautés (Rubriques)', () => {
+  it('Découverte affiche le fil personnalisé (Rubriques)', () => {
     const p = panneau('decouverte');
     expect(p).toContain('<Rubriques');
     expect(p).not.toContain('<Suggestions');
@@ -35,7 +34,7 @@ describe('Ce soir : contenus des sous-onglets (D3)', () => {
   });
 
   it("le commentaire d'en-tête décrit le même échange", () => {
-    expect(src).toMatch(/« Découverte »\s*:\s*Tendances, Nouveautés/);
-    expect(src).toMatch(/« Suggestion »\s*:\s*les recommandations calculées/);
+    expect(src).toMatch(/« Découverte »\s*:\s*un fil sans fin/);
+    expect(src).toMatch(/« Suggestion »\s*:\s*les titres « à voir »/);
   });
 });

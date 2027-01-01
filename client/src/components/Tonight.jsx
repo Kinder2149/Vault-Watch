@@ -7,7 +7,6 @@ import Rubriques from './Rubriques.jsx';
 import { FILTRES_DECOUVERTE_VIDES, filtresDecouverteActifs } from '../filtres.js';
 import Hero from './Hero.jsx';
 import Vide from './Vide.jsx';
-import VueRayon from './VueRayon.jsx';
 import { getProgress } from '../api.js';
 import { lirePlateformes } from '../plateformes.js';
 import { estRegardable, libelleProchain } from '../status.js';
@@ -17,8 +16,8 @@ import { ideeDuSoir, depuisLibelle, aujourdhui } from '../idee.js';
 // Page « Quoi regarder ce soir ? », en deux sous-onglets :
 //   - « En attente »  : ce qui est déjà dans le suivi et reste à regarder
 //                       (séries en cours, pas encore sorti, à voir) ;
-//   - « Découverte »  : Tendances, Nouveautés, À venir (catalogue TMDB) ;
-//   - « Suggestion »  : les recommandations calculées d'après ce qu'on a vu.
+//   - « Découverte »  : un fil sans fin de titres absents des listes, choisis d'après les goûts ;
+//   - « Suggestion »  : les titres « à voir » mêlés aux recommandations calculées d'après ce qu'on a vu.
 // Les trois sous-onglets restent montés en permanence : chacun garde ainsi son
 // propre état de scroll, qu'on restaure au changement de sous-onglet.
 // Ils ne s'empilent pas dans la navigation : le retour d'Android remonte
@@ -48,12 +47,12 @@ export default function Tonight({
   onFiltres,
   genres = [],
 }) {
-  // « Pas encore sorti » part replié : rien à y regarder ce soir. On retient s'il a été ouvert.
+  // « Pas encore disponible » part déplié (la galerie montre tout) ; on retient s'il a été replié.
   const [sortiesOuvert, setSortiesOuvert] = useState(() => {
     try {
-      return localStorage.getItem('tonight-sorties-ouvert') === '1';
+      return localStorage.getItem('tonight-sorties-ouvert') !== '0';
     } catch {
-      return false;
+      return true;
     }
   });
   function basculeSorties() {
@@ -73,15 +72,6 @@ export default function Tonight({
     genres,
     surMesPlateformes: { nbChoisies: lirePlateformes().length, masques: 0, onChoisir: onOpenPlateformes },
   };
-
-  const [toutVoir, setToutVoir] = useState(false);
-
-  // « Tout voir » est une surcouche : le bouton retour d'Android la ferme avant de changer d'onglet.
-  useEffect(() => {
-    if (!toutVoir) return undefined;
-    onSurcouche?.({ fermer: () => setToutVoir(false) });
-    return () => onSurcouche?.(null);
-  }, [toutVoir]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Position de lecture de chaque sous-onglet (la page entière défile).
   const scrollPos = useRef({ attente: 0, decouverte: 0, suggestion: 0 });
@@ -127,17 +117,6 @@ export default function Tonight({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ids]);
 
-  // « Reprendre » ne montre que ce qu'on peut vraiment reprendre : une série
-  // où l'on est à jour n'a pas d'épisode suivant, elle sort donc de la
-  // section. Elle reste « En cours » dans « Mes listes » — elle n'est pas
-  // finie, il n'y a simplement rien à regarder ce soir.
-  // Tant que la progression n'est pas connue (chargement, ou erreur réseau),
-  // on garde la série affichée plutôt que de la faire disparaître.
-  const aReprendre = enCours.filter((s) => {
-    const p = progress[s.id];
-    return p == null || !!p.next;
-  });
-
   // Idée du soir : tirée au sort une fois par jour (profil + date), « Autre idée » passe à la
   // suivante. Le rang est gardé sur le téléphone : relancer l'application garde la même idée.
   const date = aujourdhui();
@@ -171,16 +150,67 @@ export default function Tonight({
         .join(' · ')
     : '';
 
-  const nothing = aReprendre.length === 0 && aVoir.length === 0 && pasDisponibles.length === 0;
+  // Les filtres de la galerie « En attente ». Aucun statut coché = les deux.
+  const [media, setMedia] = useState('all');
+  const [statut, setStatut] = useState(null);
+  const [ideeOuverte, setIdeeOuverte] = useState(false);
+  const duType = (liste) => (media === 'all' ? liste : liste.filter((i) => i.mediaType === media));
+  // Les séries en cours qui ont un épisode à voir d'abord, celles où l'on est à jour ensuite. Tant que la
+  // progression n'est pas connue (chargement, ou erreur réseau), la série garde sa place.
+  const aJour = (s) => (progress[s.id] && !progress[s.id].next ? 1 : 0);
+  const commences = items.filter((i) => i.status === 'en_cours').sort((a, b) => aJour(a) - aJour(b));
+  const vusEnCours = statut === 'a_voir' ? [] : duType(commences);
+  const vusAVoir = statut === 'en_cours' ? [] : duType(aVoir);
+  const plusTard = statut === 'en_cours' ? [] : duType(pasDisponibles);
+  const galerie = [...vusEnCours, ...vusAVoir];
+  const nothing = commences.length === 0 && aVoirTous.length === 0;
 
-  const lotAVoir = async (media) =>
-    media === 'all' ? aVoir : aVoir.filter((i) => i.mediaType === media);
+  // Une série commencée : l'affiche, sa progression et le prochain épisode.
+  const carteReprise = (s) => {
+    const p = progress[s.id];
+    const prochain = libelleProchain(p?.next);
+    const part = p && p.aired > 0 ? Math.min(100, Math.round((p.watched / p.aired) * 100)) : 0;
+    return (
+      <button
+        className="resume"
+        key={`${s.mediaType}-${s.id}`}
+        onClick={() => cardProps.onOpenDetail(s)}
+        title="Ouvrir la fiche"
+      >
+        <span className="resume__poster">
+          {s.posterUrl ? (
+            <img src={s.posterUrl} alt="" loading="lazy" />
+          ) : (
+            <span className="resume__noposter">—</span>
+          )}
+          {p && (
+            <span className="resume__barre" aria-hidden="true">
+              <span style={{ width: `${part}%` }} />
+            </span>
+          )}
+          <span className="resume__play" aria-hidden="true">
+            <Icon name="play" size={16} />
+          </span>
+        </span>
+        <span className="card__title">{s.title}</span>
+        <span className="card__meta resume__meta">
+          Série{s.year && ` · ${s.year}`}
+        </span>
+        {prochain ? (
+          <span className="resume__next">{prochain.titre}</span>
+        ) : p ? (
+          <span className="resume__next">À jour</span>
+        ) : (
+          <span className="skeleton skeleton--line" aria-hidden="true" />
+        )}
+      </button>
+    );
+  };
 
   return (
     <div className="tonight">
-      <header className="page-head">
+      <header className="page-head page-head--compact">
         <h2>Quoi regarder ce soir ?</h2>
-        <p>Reprends une série, pioche dans ta liste, ou laisse-toi guider.</p>
       </header>
 
       <div className="seg subtabs" role="tablist" aria-label="Quoi regarder ce soir">
@@ -207,7 +237,49 @@ export default function Tonight({
           />
         )}
 
-        {idee && (
+        {!nothing && (
+          <>
+            <div className="toolbar">
+              <div className="seg seg--sm" role="group" aria-label="Films ou séries">
+                {[
+                  ['all', 'Tout'],
+                  ['movie', 'Films'],
+                  ['tv', 'Séries'],
+                ].map(([v, label]) => (
+                  <button key={v} className={media === v ? 'on' : ''} onClick={() => setMedia(v)}>
+                    {label}
+                  </button>
+                ))}
+              </div>
+              {idee && (
+                <button
+                  className={`chip chip--filtres ${ideeOuverte ? 'on' : ''}`}
+                  aria-expanded={ideeOuverte}
+                  onClick={() => setIdeeOuverte((o) => !o)}
+                >
+                  Idée du soir
+                </button>
+              )}
+            </div>
+            <div className="toolbar__puces" role="group" aria-label="En cours ou à voir">
+              {[
+                ['en_cours', 'En cours'],
+                ['a_voir', 'À voir'],
+              ].map(([v, label]) => (
+                <button
+                  key={v}
+                  className={`chip ${statut === v ? 'on' : ''}`}
+                  aria-pressed={statut === v}
+                  onClick={() => setStatut(statut === v ? null : v)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+
+        {idee && ideeOuverte && (
           <Hero fond={idee.posterUrl} affiche={idee.posterUrl} titre={idee.title} kicker="Idée du soir" sous={sousIdee}>
             <button className="btn btn--primary" onClick={() => cardProps.onOpenDetail(idee)}>
               Voir la fiche
@@ -221,91 +293,32 @@ export default function Tonight({
           </Hero>
         )}
 
-        {aReprendre.length > 0 && (
-          <section className="sec">
-            <header className="sec__head">
-              <div className="sec__txt">
-                <h3 className="sec__title">Reprendre</h3>
-                <p className="sec__sub">Les séries que tu as commencées</p>
-              </div>
-            </header>
-            <div className="rail" role="list">
-              {aReprendre.map((s, i) => {
-                const p = progress[s.id];
-                const prochain = libelleProchain(p?.next);
-                const part =
-                  p && p.aired > 0 ? Math.min(100, Math.round((p.watched / p.aired) * 100)) : 0;
-                return (
-                  <button
-                    className="rail__item resume rise"
-                    role="listitem"
-                    key={s.id}
-                    style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}
-                    onClick={() => cardProps.onOpenDetail(s)}
-                    title="Ouvrir la fiche"
-                  >
-                    <span className="resume__poster">
-                      {s.posterUrl ? (
-                        <img src={s.posterUrl} alt="" loading="lazy" />
-                      ) : (
-                        <span className="resume__noposter">—</span>
-                      )}
-                      {p && (
-                        <span className="resume__barre" aria-hidden="true">
-                          <span style={{ width: `${part}%` }} />
-                        </span>
-                      )}
-                      <span className="resume__play" aria-hidden="true">
-                        <Icon name="play" size={16} />
-                      </span>
-                    </span>
-                    <span className="resume__title">{s.title}</span>
-                    {prochain ? (
-                      <span className="resume__next">{prochain.titre}</span>
-                    ) : (
-                      <span className="skeleton skeleton--line" aria-hidden="true" />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          </section>
+        {galerie.length > 0 && (
+          <div className="grid galerie">
+            {galerie.map((item) =>
+              item.mediaType === 'tv' && item.status === 'en_cours' ? (
+                carteReprise(item)
+              ) : (
+                <MovieCard
+                  key={`${item.mediaType}-${item.id}`}
+                  item={item}
+                  isFollowed={true}
+                  status={item.status}
+                  afficheDispo
+                  {...cardProps}
+                />
+              )
+            )}
+          </div>
         )}
 
-        {aVoir.length > 0 && (
-          <section className="sec">
-            <header className="sec__head">
-              <div className="sec__txt">
-                <h3 className="sec__title">À voir ce soir</h3>
-                <p className="sec__sub">
-                  {aVoir.length} {aVoir.length > 1 ? 'titres à regarder' : 'titre à regarder'}
-                </p>
-              </div>
-              {aVoir.length > 6 && (
-                <button className="sec__all" onClick={() => setToutVoir(true)}>
-                  Tout voir
-                  <Icon name="chevron" size={14} />
-                </button>
-              )}
-            </header>
-            <div className="rail" role="list">
-              {aVoir.slice(0, 16).map((item, i) => (
-                <div
-                  className="rail__item rise"
-                  role="listitem"
-                  key={`${item.mediaType}-${item.id}`}
-                  style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}
-                >
-                  <MovieCard item={item} isFollowed={true} status={item.status} afficheDispo {...cardProps} />
-                </div>
-              ))}
-            </div>
-          </section>
+        {!nothing && galerie.length === 0 && plusTard.length === 0 && (
+          <Vide icone="film" titre="Aucun titre ne correspond" texte="Aucun titre en attente avec ces filtres." />
         )}
 
         {/* En dernier : ce qui n'est pas encore disponible (pas sorti, au cinéma, sans offre) ne se regarde pas ce soir. */}
         <Upcoming
-          items={pasDisponibles}
+          items={plusTard}
           enSalle={enSalle}
           cardProps={cardProps}
           ouvert={sortiesOuvert}
@@ -318,6 +331,7 @@ export default function Tonight({
         role="tabpanel"
       >
         <Rubriques
+          personnalisee
           suivi={suivi}
           dejaChezMoi={dejaChezMoi}
           cardProps={cardProps}
@@ -344,19 +358,6 @@ export default function Tonight({
           embedded
         />
       </div>
-    
-      {toutVoir && (
-        <VueRayon
-          titre="À voir ce soir"
-          sous="Ce que tu peux regarder dans ta liste « à voir »."
-          lot={lotAVoir}
-          pagine={false}
-          suivi={suivi}
-          dejaChezMoi={() => false}
-          cardProps={cardProps}
-          onClose={() => setToutVoir(false)}
-        />
-      )}
     </div>
   );
 }

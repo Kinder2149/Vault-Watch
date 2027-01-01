@@ -13,6 +13,8 @@ import {
   getSeriesStructure,
   getEpisodes,
   getRecommendations,
+  getPageRecommandations,
+  getPageDecouverte,
   getCardInfo,
   getRuntime,
   getNotifInfo,
@@ -1154,6 +1156,105 @@ export async function getSuggestions(profileId) {
   // Même règle au résultat : 15 films et 15 séries, et si un type manque, l'autre
   // comble — on ne rend jamais moins que ce qu'on a.
   return moitieMoitie(classees, 30).map(({ _pop, score, ...rest }) => rest);
+}
+
+// --- Fil « Découverte » (« Ce soir ») ---
+//
+// Du neuf choisi d'après le suivi (les listes en font partie) et les notes, lot après lot, sans jamais
+// redonner un titre. D'abord les recommandations des titres aimés, page par page ; une fois épuisées, le
+// catalogue par genres préférés, puis les plus populaires.
+const LOT_VISE = 18;
+const APPELS_PAR_LOT = 9;
+const DE_FRONT = 3;
+
+// Refus qui ne changera pas (titre retiré de TMDB…) ; tout le reste (réseau, panne, quota) se retente.
+const ECHECS_DEFINITIFS = new Set([400, 404, 410, 422]);
+
+// Ce que pèse un titre du suivi dans les goûts : 0 = on ne s'en inspire pas (abandonné ou mal noté).
+function poidsDeGout(t) {
+  if (t.status === 'abandonne') return 0;
+  if (t.rating != null) return t.rating >= 3 ? t.rating - 1 : 0;
+  return 1;
+}
+
+export function creerFilDecouverte(profileId, { media = 'all', genre = null } = {}) {
+  const proposes = new Set(); // tout ce qui est écarté : le suivi, puis ce qui a déjà été donné
+  const types = media === 'all' ? ['movie', 'tv'] : [media];
+  let file = null; // sources des recommandations
+  let suite = null; // sources du catalogue, après les recommandations
+
+  async function preparer() {
+    const suivi = await listSuivi(profileId);
+    for (const t of suivi) proposes.add(`${t.mediaType}-${t.id}`);
+    const aimes = suivi
+      .filter((t) => types.includes(t.mediaType) && poidsDeGout(t) > 0)
+      .map((t) => ({ t, poids: poidsDeGout(t), hasard: Math.random() }))
+      // Les mieux notés d'abord ; à poids égal, au hasard : deux visites ne se ressemblent pas.
+      .sort((a, b) => b.poids - a.poids || a.hasard - b.hasard);
+
+    const genres = new Map();
+    for (const { t, poids } of aimes) {
+      for (const g of (t.genres || '').split(',').filter(Boolean)) genres.set(g, (genres.get(g) || 0) + poids);
+    }
+    const preferes = genre
+      ? [genre]
+      : [...genres].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([g]) => g).concat(null);
+
+    file = aimes.map(({ t }) => ({ page: 1, lire: (p) => getPageRecommandations(t.mediaType, t.id, p) }));
+    suite = preferes.flatMap((g) =>
+      types.map((type) => ({ page: 1, lire: (p) => getPageDecouverte(type, g, p) }))
+    );
+  }
+
+  // `{ items, fini, echec }` : `fini` quand le catalogue n'a plus rien, `echec` quand aucun appel n'a répondu.
+  async function suivant() {
+    if (!file) await preparer();
+    const items = [];
+    let appels = 0;
+    let reussis = 0;
+    while (items.length < LOT_VISE && appels < APPELS_PAR_LOT && file.length + suite.length > 0) {
+      const source = file.length > 0 ? file : suite;
+      const lot = source.splice(0, DE_FRONT);
+      appels += lot.length;
+      const pages = await Promise.all(
+        lot.map((s) =>
+          s.lire(s.page).catch((e) =>
+            // Réponse vide et sans suite : la source est écartée pour de bon.
+            ECHECS_DEFINITIFS.has(e?.status) ? { items: [], totalPages: 0 } : null
+          )
+        )
+      );
+      const rates = [];
+      pages.forEach((data, i) => {
+        if (!data) return rates.push(lot[i]);
+        reussis += 1;
+        if (lot[i].page < data.totalPages) source.push({ ...lot[i], page: lot[i].page + 1 });
+      });
+      // Un titre de chaque source à tour de rôle : pas vingt voisins du même film à la suite.
+      const listes = pages.map((d) => d?.items || []);
+      const longueur = Math.max(0, ...listes.map((l) => l.length));
+      for (let rang = 0; rang < longueur; rang++) {
+        for (const liste of listes) {
+          const r = liste[rang];
+          if (!r) continue;
+          const cle = `${r.mediaType}-${r.id}`;
+          if (proposes.has(cle)) continue;
+          proposes.add(cle);
+          const { _pop, ...titre } = r;
+          items.push(titre);
+        }
+      }
+      // Un échec passager ne perd pas la source : elle reprend son tour à la fin du catalogue, sans
+      // barrer la route aux autres. On n'insiste pas tout de suite.
+      if (rates.length > 0) {
+        suite.push(...rates);
+        break;
+      }
+    }
+    return { items, fini: file.length + suite.length === 0, echec: appels > 0 && reussis === 0 };
+  }
+
+  return { suivant };
 }
 
 // Prend `n` éléments, autant de films que de séries, en gardant l'ordre de

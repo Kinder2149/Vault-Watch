@@ -1153,7 +1153,6 @@ export default function App() {
               <header className="sec__head">
                 <div className="sec__txt">
                   <h3 className="sec__title">Tendances</h3>
-                  <p className="sec__sub">Ce que tout le monde regarde en ce moment</p>
                 </div>
               </header>
               <Rubriques
