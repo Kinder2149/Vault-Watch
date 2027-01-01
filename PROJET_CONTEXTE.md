@@ -16,8 +16,8 @@ STATUT DU PROJET : En production
 MISSION : aucune (« Réparations » et « Ce soir » closes le 2027-01-01)
 REPRISE
   Fait : les deux missions fusionnées dans main et validées par Kinder ; 543 tests verts ; paquet 2.7 (code 11) dans apk-test, non envoyé
-  Reste : publication de la 2.7 par Kinder (« Tests internes » puis production), où la reconnexion Google (D1, non essayée sur téléphone) sera vue ; à arbitrer : « Nouveautés » et « À venir » retirées, « Idée du soir » ignore le filtre Films/Séries
-  Prochaine action : Kinder dépose apk-test/vault-watch-2.7.aab en « Tests internes » (marche à suivre : apk-test/TEST_TELEPHONE_2.7.txt, partie B)
+  Reste : essai de la 2.7 déposée par Kinder (dont la reconnexion Google, D1, non essayée sur téléphone), puis production ; à arbitrer : « Nouveautés » et « À venir » retirées, « Idée du soir » ignore le filtre Films/Séries
+  Prochaine action : Kinder essaie la 2.7 sur son téléphone (apk-test/TEST_TELEPHONE_2.7.txt)
   Branche : main (dépôt Vault-Watch ; graphify-out modifié, non enregistré)
   Date : 2027-01-01
 SERVICES : section 2
